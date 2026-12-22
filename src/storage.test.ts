@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Game } from "./games/types";
 import { wizard } from "./games/wizard";
 import {
+  continueGame,
   emptyStore,
   loadStore,
   rememberSet,
@@ -102,5 +103,87 @@ describe("local data", () => {
     const resumed = loadStore().active.wizard!;
     expect(resumed.bids).toEqual(game.bids);
     expect(wizard.validateDraft(resumed)).toBe(true);
+  });
+});
+
+describe("continuing past games", () => {
+  const counter: Game = {
+    id: "past-counter",
+    kind: "counter",
+    players: ["Cora", "Ada", "Ben"],
+    target: 100,
+    starter: 0,
+    rounds: [{ scores: [100, 90, 50] }],
+    stage: "scores",
+    draft: ["3", "", "-2"],
+    bids: ["", "", ""],
+    keepPlaying: false,
+    createdAt: "2026-12-22T18:00:00Z",
+    finishedAt: "2026-12-22T18:30:00Z",
+  };
+  const earlyWizard: Game = {
+    ...counter,
+    id: "past-wizard",
+    kind: "wizard",
+    rounds: [{ scores: [20, 30, 20], bids: [0, 1, 0], actual: [0, 1, 0] }],
+    stage: "actual",
+    starter: 2,
+    bids: ["1", "1", "0"],
+    draft: ["1", "", ""],
+  };
+
+  it("moves a past counter into the active slot without discarding draft scores", () => {
+    const otherWizard = {
+      ...earlyWizard,
+      id: "active-wizard",
+      finishedAt: undefined,
+    };
+    const store = {
+      ...emptyStore(),
+      active: {
+        counter: { ...counter, id: "active-counter", finishedAt: undefined },
+        wizard: otherWizard,
+      },
+      history: [earlyWizard, counter],
+    };
+    const resumed = continueGame(store, counter.id);
+    expect(resumed.history).toEqual([earlyWizard]);
+    expect(resumed.active.counter).toEqual({
+      ...counter,
+      finishedAt: undefined,
+      keepPlaying: true,
+    });
+    expect(resumed.active.counter).not.toHaveProperty("finishedAt");
+    expect(resumed.active.wizard).toBe(otherWizard);
+    expect(continueGame(resumed, counter.id)).toBe(resumed);
+  });
+
+  it("does not switch a counter to keep-playing mode below the target", () => {
+    const belowTarget = { ...counter, target: 101 };
+    const store = { ...emptyStore(), history: [belowTarget] };
+    expect(continueGame(store, counter.id).active.counter?.keepPlaying).toBe(
+      false,
+    );
+  });
+
+  it("resumes an early-finished Wizard game at its saved stage", () => {
+    const store = { ...emptyStore(), history: [earlyWizard] };
+    const resumed = continueGame(store, earlyWizard.id);
+    expect(resumed.history).toEqual([]);
+    expect(resumed.active.wizard).toEqual({
+      ...earlyWizard,
+      finishedAt: undefined,
+    });
+    expect(resumed.active.wizard).not.toHaveProperty("finishedAt");
+  });
+
+  it("leaves a Wizard game with all rounds complete in history", () => {
+    const complete = {
+      ...earlyWizard,
+      rounds: Array.from({ length: 20 }, () => earlyWizard.rounds[0]),
+      stage: "tally" as const,
+    };
+    const store = { ...emptyStore(), history: [complete] };
+    expect(continueGame(store, complete.id)).toBe(store);
   });
 });

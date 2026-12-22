@@ -18,6 +18,7 @@
 - past games must be saved in local storage
   - each game shows a button that allows viewing of past games
   - past game view shows the players, the scores, and the progress of scores across individual rounds (if applicable to the game)
+  - past games can be moved back to in-progress play with their saved scores and round state; Wizard games that completed all rounds stay in past games
   - past games can be deleted; no export/backup in v1
 - in-progress games autosave and resume after closing the app
 - scores from earlier rounds can be edited (tap the cell)
