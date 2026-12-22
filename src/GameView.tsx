@@ -56,11 +56,12 @@ export default function GameView({
   useEffect(() => {
     const changed = previousStage.current !== g.stage;
     previousStage.current = g.stage;
-    if (wizard && changed && (g.stage === "bids" || g.stage === "actual")) {
-      // A six-player form is taller than a phone: don't keep the submit
-      // button's scroll position when switching to the next entry step.
-      roundFormRef.current?.scrollIntoView({ block: "start" });
-      roundFormRef.current?.querySelector("h2")?.focus({ preventScroll: true });
+    if (wizard && changed) {
+      // Keep the round heading visible too, including after a long scoreboard.
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      if (g.stage === "bids" || g.stage === "actual") {
+        roundFormRef.current?.querySelector("h2")?.focus({ preventScroll: true });
+      }
     }
   }, [g.stage, wizard]);
   const round = g.rounds.length + 1,
