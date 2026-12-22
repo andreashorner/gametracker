@@ -94,11 +94,10 @@ describe("Wizard", () => {
     expect(roundOrder(4, 2, 3)).toEqual([0, 1, 2, 3]);
     expect(roundOrder(4, 2, 5)).toEqual([2, 3, 0, 1]);
   });
-  it("accepts equal-sum bids by default and forbids them with the house rule", () => {
-    expect(validBids(["1", "0", "0"], 1, false)).toBe(true);
-    expect(validBids(["1", "0", "0"], 1, true)).toBe(false);
-    expect(validBids(["1", "1", "0"], 1, true)).toBe(true);
-    expect(validBids(["0", "0", "0"], 1, true)).toBe(true);
+  it("accepts bid totals equal to, above, or below the card count", () => {
+    expect(validBids(["1", "0", "0"], 1)).toBe(true);
+    expect(validBids(["1", "1", "0"], 1)).toBe(true);
+    expect(validBids(["0", "0", "0"], 1)).toBe(true);
   });
   it("requires all bids within the current card count", () => {
     for (const bids of [
@@ -107,7 +106,7 @@ describe("Wizard", () => {
       ["2", "0", "0"],
       ["0.5", "0", "0"],
     ])
-      expect(validBids(bids, 1, false)).toBe(false);
+      expect(validBids(bids, 1)).toBe(false);
   });
   it("requires actual tricks to exactly sum to the number of cards", () => {
     expect(validActual(["0", "1", "0"], 1)).toBe(true);

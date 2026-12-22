@@ -18,7 +18,7 @@ export function roundOrder(
     (_, i) => (starter + round - 1 + i) % players,
   );
 }
-export function validTricks(values: string[], cards: number): boolean {
+export function validBids(values: string[], cards: number): boolean {
   return values.every(
     (v) =>
       v.trim() !== "" &&
@@ -27,19 +27,9 @@ export function validTricks(values: string[], cards: number): boolean {
       Number(v) <= cards,
   );
 }
-export function validBids(
-  values: string[],
-  cards: number,
-  restricted: boolean,
-): boolean {
-  return (
-    validTricks(values, cards) &&
-    (!restricted || values.reduce((s, v) => s + Number(v), 0) !== cards)
-  );
-}
 export function validActual(values: string[], cards: number): boolean {
   return (
-    validTricks(values, cards) &&
+    validBids(values, cards) &&
     values.reduce((s, v) => s + Number(v), 0) === cards
   );
 }
@@ -53,7 +43,7 @@ export const wizard: GameModule = {
     roundOrder(game.players.length, game.starter, game.rounds.length + 1),
   validateDraft: (game) =>
     game.stage === "bids"
-      ? validBids(game.bids, game.rounds.length + 1, game.restricted)
+      ? validBids(game.bids, game.rounds.length + 1)
       : validActual(game.draft, game.rounds.length + 1),
   scoreRound: (game) => ({
     bids: game.bids.map(Number),

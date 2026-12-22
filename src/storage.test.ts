@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Game } from "./games/types";
+import { wizard } from "./games/wizard";
 import {
   emptyStore,
   loadStore,
@@ -79,5 +81,26 @@ describe("local data", () => {
         key === STORAGE_KEY ? JSON.stringify(data) : null,
     });
     expect(loadStore()).toEqual(data);
+  });
+  it("resumes older Wizard games without enforcing the saved bid restriction", () => {
+    const game: Game & { restricted: boolean } = {
+      id: "legacy-wizard",
+      kind: "wizard",
+      players: ["Cora", "Ada", "Ben"],
+      target: 100,
+      restricted: true,
+      starter: 0,
+      rounds: [],
+      stage: "bids",
+      draft: ["", "", ""],
+      bids: ["1", "0", "0"],
+      keepPlaying: false,
+      createdAt: "2026-12-22T18:00:00Z",
+    };
+    const data = { ...emptyStore(), active: { wizard: game } };
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(data) });
+    const resumed = loadStore().active.wizard!;
+    expect(resumed.bids).toEqual(game.bids);
+    expect(wizard.validateDraft(resumed)).toBe(true);
   });
 });

@@ -370,20 +370,11 @@ export default function GameView({
                     </span>
                     <strong>
                       {totalDraft}
-                      <span>
-                        {" "}
-                        / {round}
-                        {g.stage === "actual" ? ` ${t.required}` : ""}
-                      </span>
+                      {g.stage === "actual" && (
+                        <span> / {round} {t.required}</span>
+                      )}
                     </strong>
                   </div>
-                  {g.stage === "bids" && g.restricted && (
-                    <p
-                      className={`small ${hasAll && !draftValid ? "error" : "muted"}`}
-                    >
-                      {t.forbiddenBid}
-                    </p>
-                  )}
                   {g.stage === "actual" && hasAll && !draftValid && (
                     <p className="error small" role="alert">
                       {t.actualInvalid}
@@ -427,13 +418,11 @@ export default function GameView({
                 </div>
               ))}
               <hr />
-              <p className="small muted">
-                {wizard
-                  ? g.restricted
-                    ? t.ruleOn
-                    : t.ruleOff
-                  : `${t.targetScore}: ${g.target}`}
-              </p>
+              {!wizard && (
+                <p className="small muted">
+                  {t.targetScore}: {g.target}
+                </p>
+              )}
               <p className="autosave-note">
                 <Icon icon={CheckCircle2} size={15} />
                 {t.allSaved}
@@ -647,8 +636,7 @@ function RoundEditor({
         value.trim() !== "" && !validScores([value]) ? [game.players[i]] : [],
       );
   const valid = wizard
-    ? validActual(values, index + 1) &&
-      validBids(bids, index + 1, game.restricted)
+    ? validActual(values, index + 1) && validBids(bids, index + 1)
     : validScores(values);
   return (
     <Modal title={t.editRound(index + 1)} onClose={onClose} t={t}>
@@ -730,9 +718,6 @@ function RoundEditor({
         )}
         {wizard && !validActual(values, index + 1) && (
           <p className="small error">{t.actualInvalid}</p>
-        )}
-        {wizard && !validBids(bids, index + 1, game.restricted) && (
-          <p className="small error">{t.forbiddenBid}</p>
         )}
         <div className="modal-actions">
           <Button secondary onClick={onClose}>
