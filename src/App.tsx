@@ -424,7 +424,6 @@ export default function App() {
               <h2>{t.choose}</h2>
               <p>{t.chooseSub}</p>
             </div>
-            <span className="section-count">02</span>
           </div>
           <div className="game-grid">
             {gameKinds.map((k) => (
@@ -469,18 +468,6 @@ export default function App() {
             ))}
           </div>
         </section>
-        <aside className="local-banner">
-          <span className="local-icon">
-            <Icon icon={ShieldCheck} size={28} />
-          </span>
-          <div>
-            <h3>{t.localTitle}</h3>
-            <p>{t.localDesc}</p>
-          </div>
-          <span className="local-decoration" aria-hidden="true">
-            ✦
-          </span>
-        </aside>
         {store.history.length > 0 && (
           <section className="recent-section">
             <div className="section-heading">

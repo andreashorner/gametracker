@@ -30,6 +30,26 @@ function renderHistory(game: Game, language: Store["language"]) {
 
 afterEach(() => vi.unstubAllGlobals());
 
+describe("homepage", () => {
+  it.each([
+    ["en", "What are we playing?", "Just you and your game."],
+    ["de", "Was spielen wir?", "Nur ihr und euer Spiel."],
+  ] as const)(
+    "renders the homepage without the banner in %s",
+    (language, heading, banner) => {
+      const store = { ...emptyStore(), language };
+      vi.stubGlobal("matchMedia", () => ({ matches: false }));
+      vi.stubGlobal("navigator", {});
+      vi.stubGlobal("location", { hash: "#/" });
+      vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(store) });
+      const markup = renderToStaticMarkup(<App />);
+      expect(markup).toContain(`<h2>${heading}</h2>`);
+      expect(markup).not.toContain(banner);
+      expect(markup).not.toContain(">02</span>");
+    },
+  );
+});
+
 describe("past game details", () => {
   it.each([
     ["en", "Continue game"],
