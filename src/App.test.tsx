@@ -23,11 +23,12 @@ function renderHistory(
   game: Game,
   languagePreference: Store["languagePreference"],
   locale: Partial<Pick<Navigator, "language" | "languages">> = {},
+  hash = `#/history/${game.id}`,
 ) {
   const store = { ...emptyStore(), history: [game], languagePreference };
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
   vi.stubGlobal("navigator", locale);
-  vi.stubGlobal("location", { hash: `#/history/${game.id}` });
+  vi.stubGlobal("location", { hash });
   vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(store) });
   return renderToStaticMarkup(<App />);
 }
@@ -73,6 +74,23 @@ describe("browser language defaults", () => {
 });
 
 describe("past game details", () => {
+  it("shows the lowest total in the history list and summary for a negative target", () => {
+    const game = {
+      ...pastGame,
+      target: -100,
+      rounds: [{ scores: [20, -110, 0, -100] }],
+    };
+    const list = renderHistory(game, "en", {}, "#/history");
+    expect(list).toMatch(
+      /history-result[\s\S]*?<strong>Leo<\/strong><span>-110 /,
+    );
+    const summary = renderHistory(game, "en");
+    expect(summary).toContain("<h2>Leo</h2>");
+    expect(summary).toMatch(
+      /Place 1[\s\S]*?>Leo<\/span>[\s\S]*?<strong>-110<\/strong>/,
+    );
+  });
+
   it.each([
     ["en", "Continue game"],
     ["de", "Spiel fortsetzen"],

@@ -158,7 +158,10 @@ export default function App() {
       <div className="history-list">
         {games.map((game) => {
           const scores = totals(game.rounds, game.players.length),
-            winners = winnerIndices(scores);
+            winners = winnerIndices(
+              scores,
+              game.kind === "counter" ? game.target : undefined,
+            );
           return (
             <article className="history-row" key={game.id}>
               <button
@@ -188,7 +191,7 @@ export default function App() {
                     {winners.map((i) => game.players[i]).join(" & ")}
                   </strong>
                   <span>
-                    {Math.max(...scores)} {t.pointsUnit}
+                    {scores[winners[0]]} {t.pointsUnit}
                   </span>
                 </span>
                 <Icon icon={ChevronRight} />
