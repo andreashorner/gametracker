@@ -36,6 +36,7 @@ export default function GameView({
   onBack,
   onNew,
   onHistory,
+  onContinue,
   onDelete,
 }: {
   game: Game;
@@ -45,6 +46,7 @@ export default function GameView({
   onBack: () => void;
   onNew: () => void;
   onHistory: () => void;
+  onContinue?: () => void;
   onDelete?: () => void;
 }) {
   const [editing, setEditing] = useState<{
@@ -208,7 +210,13 @@ export default function GameView({
           <div className="tally-actions">
             {finished ? (
               <>
-                <Button onClick={onNew}>
+                {onContinue && (
+                  <Button onClick={onContinue}>
+                    {t.continueGame}
+                    <Icon icon={ArrowRight} size={18} />
+                  </Button>
+                )}
+                <Button secondary={!!onContinue} onClick={onNew}>
                   {t.newGame}
                   <Icon icon={Plus} size={18} />
                 </Button>

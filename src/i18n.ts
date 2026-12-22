@@ -24,6 +24,7 @@ export const en = {
   autoScoring: "Automatic scoring",
   start: "Start a game",
   resume: "Resume game",
+  continueGame: "Continue game",
   newGame: "New game",
   localTitle: "Just you and your game.",
   localDesc:
@@ -105,7 +106,7 @@ export const en = {
   continueNote: "Playing on — finish whenever you’re ready.",
   finishConfirm: "Finish this game and save the current scores?",
   replaceConfirm:
-    "You already have an unfinished game here. Replace it with a new game?",
+    "You already have an unfinished game of this type. Replace it?",
   deleteGame: "Delete game",
   deleteConfirm: "Delete this saved game? This can’t be undone.",
   allGames: "All games",
@@ -175,6 +176,7 @@ export const de: Translation = {
   autoScoring: "Automatische Wertung",
   start: "Spiel starten",
   resume: "Spiel fortsetzen",
+  continueGame: "Spiel fortsetzen",
   newGame: "Neues Spiel",
   localTitle: "Nur ihr und euer Spiel.",
   localDesc:
@@ -258,7 +260,7 @@ export const de: Translation = {
   continueNote: "Ihr spielt weiter – beendet das Spiel, wann ihr möchtet.",
   finishConfirm: "Spiel beenden und den aktuellen Spielstand speichern?",
   replaceConfirm:
-    "Hier läuft bereits ein Spiel. Durch ein neues Spiel ersetzen?",
+    "Hier läuft bereits ein Spiel dieser Art. Möchtest du es ersetzen?",
   deleteGame: "Spiel löschen",
   deleteConfirm:
     "Gespeichertes Spiel löschen? Das kann nicht rückgängig gemacht werden.",
