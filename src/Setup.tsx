@@ -240,33 +240,52 @@ export default function Setup({
             <p>{t.savedSetsSub}</p>
             {sets.length ? (
               <div className="saved-sets">
-                {sets.map((s) => (
-                  <div className="saved-set" key={s.id}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPlayers([...s.players]);
-                        setOriginal([...s.players]);
-                      }}
-                    >
-                      <span className="set-avatars">
-                        {s.players.slice(0, 4).map((p, i) => (
-                          <Avatar key={i} name={p} index={i} />
-                        ))}
-                      </span>
-                      <strong>{s.players.join(", ")}</strong>
-                      <Icon icon={Plus} size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      className="icon-button"
-                      aria-label={t.deleteSet}
-                      onClick={() => onDeleteSet(s.id)}
-                    >
-                      <Icon icon={X} size={15} />
-                    </button>
-                  </div>
-                ))}
+                {sets.map((s) => {
+                  const compatible =
+                    s.players.length >= rules.minPlayers &&
+                    (!rules.maxPlayers || s.players.length <= rules.maxPlayers);
+                  return (
+                    <div className="saved-set" key={s.id}>
+                      <button
+                        type="button"
+                        disabled={!compatible}
+                        aria-describedby={
+                          !compatible ? `set-${s.id}-hint` : undefined
+                        }
+                        onClick={() => {
+                          setPlayers([...s.players]);
+                          setOriginal([...s.players]);
+                        }}
+                      >
+                        <span className="set-avatars">
+                          {s.players.slice(0, 4).map((p, i) => (
+                            <Avatar key={i} name={p} index={i} />
+                          ))}
+                        </span>
+                        <strong>
+                          {s.players.join(", ")}
+                          {!compatible && (
+                            <span
+                              className="set-unavailable"
+                              id={`set-${s.id}-hint`}
+                            >
+                              {t.wizardCount}
+                            </span>
+                          )}
+                        </strong>
+                        {compatible && <Icon icon={Plus} size={16} />}
+                      </button>
+                      <button
+                        type="button"
+                        className="icon-button"
+                        aria-label={t.deleteSet}
+                        onClick={() => onDeleteSet(s.id)}
+                      >
+                        <Icon icon={X} size={15} />
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             ) : (
               <p className="empty-sets">{t.noSets}</p>
