@@ -476,8 +476,8 @@ function ScoreTable({
               type="button"
               aria-label={t.previousPlayers}
               aria-controls={scrollId}
-              disabled={!scrollState.back}
-              onClick={() => scrollColumns(-1)}
+              aria-disabled={!scrollState.back}
+              onClick={() => scrollState.back && scrollColumns(-1)}
             >
               <Icon icon={ArrowLeft} size={18} />
             </button>
@@ -485,8 +485,8 @@ function ScoreTable({
               type="button"
               aria-label={t.nextPlayers}
               aria-controls={scrollId}
-              disabled={!scrollState.next}
-              onClick={() => scrollColumns(1)}
+              aria-disabled={!scrollState.next}
+              onClick={() => scrollState.next && scrollColumns(1)}
             >
               <Icon icon={ArrowRight} size={18} />
             </button>

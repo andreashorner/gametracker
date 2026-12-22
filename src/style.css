@@ -1315,7 +1315,7 @@ footer > button {
   background: var(--surface);
   color: var(--purple);
 }
-.table-scroll-controls button:disabled {
+.table-scroll-controls button[aria-disabled="true"] {
   opacity: 0.35;
   cursor: default;
 }
