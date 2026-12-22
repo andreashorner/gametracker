@@ -129,7 +129,7 @@ export default function App() {
   const resumePastGame = (game: Game) => {
     if (store.active[game.kind] && !confirm(t.replaceConfirm)) return;
     setStore((s) => continueGame(s, game.id));
-    go(`/game/${game.kind}`);
+    location.replace(`#/game/${game.kind}`);
   };
   const newGame = (kind: GameKind) => go(`/setup/${kind}`);
   const install = async () => {
