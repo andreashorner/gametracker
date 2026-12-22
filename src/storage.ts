@@ -48,9 +48,7 @@ export function watchStore(onChange: (store: Store) => void): () => void {
     if (event.key === STORAGE_KEY || event.key === null) refresh();
   };
   window.addEventListener("storage", changed);
-  window.addEventListener("focus", refresh);
   return () => {
     window.removeEventListener("storage", changed);
-    window.removeEventListener("focus", refresh);
   };
 }
