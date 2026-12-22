@@ -466,13 +466,18 @@ export default function App() {
             <span className="brand-dot">.</span>
           </a>
           <nav aria-label={t.yourGames}>
-            <a className={!parts.length ? "active" : ""} href="#/">
+            <a
+              className={!parts.length ? "active" : ""}
+              href="#/"
+              aria-label={t.home}
+            >
               <Icon icon={House} size={18} />
               <span>{t.home}</span>
             </a>
             <a
               className={["history", "past"].includes(parts[0]) ? "active" : ""}
               href="#/history"
+              aria-label={t.history}
             >
               <Icon icon={History} size={18} />
               <span>{t.history}</span>
