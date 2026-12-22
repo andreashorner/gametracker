@@ -71,7 +71,6 @@ describe("local data", () => {
     expect(loadStore()).toEqual(emptyStore());
   });
   it("loads settings and complete progress without losing draft entries", () => {
-    vi.stubGlobal("navigator", { language: "en-US" });
     const data = {
       ...emptyStore(),
       language: "de",
@@ -83,14 +82,6 @@ describe("local data", () => {
         key === STORAGE_KEY ? JSON.stringify(data) : null,
     });
     expect(loadStore()).toEqual(data);
-  });
-  it("defaults to the browser language only when there is no supported saved language", () => {
-    vi.stubGlobal("navigator", { language: "de-CH" });
-    const data = { ...emptyStore(), language: "en" };
-    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(data) });
-    expect(loadStore().language).toBe("en");
-    data.language = "fr";
-    expect(loadStore().language).toBe("de");
   });
   it("resumes older Wizard games without enforcing the saved bid restriction", () => {
     const game: Game & { restricted: boolean } = {

@@ -32,21 +32,19 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("homepage", () => {
   it.each([
-    ["de", "Was spielen wir?"],
-    ["de-AT", "Was spielen wir?"],
-    ["en-GB", "What are we playing?"],
-    ["fr-FR", "What are we playing?"],
-  ])(
-    "uses the browser language %s when supported, without the banner",
-    (language, heading) => {
+    ["en", "What are we playing?", "Just you and your game."],
+    ["de", "Was spielen wir?", "Nur ihr und euer Spiel."],
+  ] as const)(
+    "renders the homepage without the banner in %s",
+    (language, heading, banner) => {
+      const store = { ...emptyStore(), language };
       vi.stubGlobal("matchMedia", () => ({ matches: false }));
-      vi.stubGlobal("navigator", { language });
+      vi.stubGlobal("navigator", {});
       vi.stubGlobal("location", { hash: "#/" });
-      vi.stubGlobal("localStorage", { getItem: () => null });
+      vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(store) });
       const markup = renderToStaticMarkup(<App />);
       expect(markup).toContain(`<h2>${heading}</h2>`);
-      expect(markup).not.toContain("Just you and your game.");
-      expect(markup).not.toContain("Nur ihr und euer Spiel.");
+      expect(markup).not.toContain(banner);
     },
   );
 });

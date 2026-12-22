@@ -27,7 +27,6 @@
   - one click should apply the whole set of players
   - the last 10 player sets are kept, each can be deleted
 - site must be translated to English and German, language can be switched and is saved locally
-  - without a saved language, use the browser's language if it is English or German, otherwise use English
 - site should support light and dark mode, the setting is saved locally, defaults to the system setting
 
 ## Initial game support
