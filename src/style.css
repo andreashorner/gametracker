@@ -456,13 +456,6 @@ main {
   color: var(--muted);
   margin-top: 7px;
 }
-.section-count {
-  font:
-    400 35px "Manrope Variable",
-    sans-serif;
-  color: #d6d3da;
-  letter-spacing: -1px;
-}
 .game-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1928,9 +1921,6 @@ tfoot td {
     margin-top: 6px;
     max-width: 250px;
     line-height: 1.6;
-  }
-  .section-count {
-    font-size: 29px;
   }
   .game-grid {
     grid-template-columns: 1fr;
