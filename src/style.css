@@ -1737,6 +1737,10 @@ tfoot td {
   background: var(--surface);
   padding: 12px 0;
 }
+.counter-round-editor input {
+  /* Leave room for the sticky actions, including when the buttons wrap. */
+  scroll-margin-block: 12px 160px;
+}
 .game-page input[aria-invalid="true"],
 .counter-round-editor input[aria-invalid="true"] {
   border-color: var(--danger);
