@@ -900,6 +900,15 @@ footer > button {
   min-width: 65px;
   overflow-wrap: anywhere;
 }
+.saved-set > button:first-child:disabled {
+  opacity: 1;
+  color: var(--muted);
+}
+.set-unavailable {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+}
 .set-avatars {
   display: flex;
   padding-right: 5px;
