@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { targetReached, totals, validScores, winnerIndices } from "./counter";
+import {
+  ranking,
+  targetReached,
+  totals,
+  validScores,
+  winnerIndices,
+} from "./counter";
 import {
   roundOrder,
   validActual,
@@ -9,6 +15,16 @@ import {
 } from "./wizard";
 
 describe("generic counter", () => {
+  it("ranks in score order with shared places for ties without changing seating order", () => {
+    const scores = [20, 70, 70, -10];
+    expect(ranking(scores)).toEqual([
+      { index: 1, place: 1 },
+      { index: 2, place: 1 },
+      { index: 0, place: 3 },
+      { index: 3, place: 4 },
+    ]);
+    expect(scores).toEqual([20, 70, 70, -10]);
+  });
   it("accumulates all rounds, including zero and negative scores", () => {
     expect(
       totals([{ scores: [20, 0, -10] }, { scores: [-5, 40, 30] }], 3),

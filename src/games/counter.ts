@@ -8,6 +8,15 @@ export function winnerIndices(scores: number[]): number[] {
   const best = Math.max(...scores);
   return scores.flatMap((score, i) => (score === best ? [i] : []));
 }
+export function ranking(scores: number[]): { index: number; place: number }[] {
+  return scores
+    .map((score, index) => ({ score, index }))
+    .sort((a, b) => b.score - a.score)
+    .map(({ score, index }, _, sorted) => ({
+      index,
+      place: sorted.findIndex((entry) => entry.score === score) + 1,
+    }));
+}
 export function targetReached(scores: number[], target: number): boolean {
   return scores.some((s) => s >= target);
 }

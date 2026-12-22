@@ -18,6 +18,7 @@ import type { Translation } from "./i18n";
 
 import type { Game, Round } from "./games/types";
 import {
+  ranking,
   targetReached,
   totals,
   validScores,
@@ -54,6 +55,9 @@ export default function GameView({
     maxRounds = rules.roundCount(g.players.length) ?? 0;
   const scores = totals(g.rounds, g.players.length),
     winners = winnerIndices(scores);
+  const standings = finished
+    ? ranking(scores)
+    : scores.map((_, index) => ({ index, place: 0 }));
   const reached =
     !wizard &&
     g.rounds.length > 0 &&
@@ -144,14 +148,19 @@ export default function GameView({
             </div>
           )}
           <div className="ranking-grid">
-            {g.players.map((name, i) => (
+            {standings.map(({ index: i, place }) => (
               <div
                 className={`ranking-card ${winners.includes(i) ? "leading" : ""}`}
                 key={i}
               >
+                {finished && (
+                  <span className="eyebrow">
+                    {t.place} {place}
+                  </span>
+                )}
                 <div>
-                  <Avatar name={name} index={i} />
-                  <span>{name}</span>
+                  <Avatar name={g.players[i]} index={i} />
+                  <span>{g.players[i]}</span>
                   {winners.includes(i) && <Icon icon={Trophy} size={16} />}
                 </div>
                 <strong>{scores[i]}</strong>
