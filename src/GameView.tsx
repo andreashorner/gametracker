@@ -110,9 +110,9 @@ export default function GameView({
           <p>
             {wizard
               ? finished
-                ? `${g.rounds.length} ${t.rounds}`
+                ? t.roundCount(g.rounds.length)
                 : `${t.round} ${Math.min(tally ? g.rounds.length : round, maxRounds)} ${t.of} ${maxRounds} · ${tally ? g.rounds.length : round} ${(tally ? g.rounds.length : round) === 1 ? t.oneCard : t.cards}`
-              : `${t.targetScore}: ${g.target} ${t.points.toLowerCase()}`}
+              : `${t.targetScore}: ${g.target} ${t.pointsUnit}`}
           </p>
         </div>
         <span className={`status-pill ${finished ? "complete" : ""}`}>
@@ -139,7 +139,7 @@ export default function GameView({
                 <h2>{winners.map((i) => g.players[i]).join(" & ")}</h2>
                 <p>
                   {winners.length > 1 ? t.sharedWin : t.winner} ·{" "}
-                  {Math.max(...scores)} {t.points.toLowerCase()}
+                  {Math.max(...scores)} {t.pointsUnit}
                 </p>
               </div>
               <span className="winner-star" aria-hidden="true">
@@ -464,7 +464,7 @@ function ScoreTable({
       <div className="score-table-heading">
         <h2>{t.scoreboard}</h2>
         <span className="small muted">
-          {game.rounds.length} {t.rounds}
+          {t.roundCount(game.rounds.length)}
         </span>
       </div>
       <p className="small muted">{t.scoreHint}</p>
@@ -523,7 +523,7 @@ function ScoreTable({
                     <button
                       className={`score-cell ${score < 0 ? "negative" : score > 0 ? "positive" : ""}`}
                       onClick={() => onEdit(index)}
-                      aria-label={`${t.editRound} ${index + 1}: ${game.players[i]}, ${score}`}
+                      aria-label={`${t.editRound(index + 1)}: ${game.players[i]}, ${score}`}
                     >
                       {score > 0 ? "+" : ""}
                       {score}
@@ -581,7 +581,7 @@ function RoundEditor({
       validBids(bids, index + 1, game.restricted)
     : validScores(values);
   return (
-    <Modal title={`${t.editRound} ${index + 1}`} onClose={onClose} t={t}>
+    <Modal title={t.editRound(index + 1)} onClose={onClose} t={t}>
       <form
         onSubmit={(e) => {
           e.preventDefault();

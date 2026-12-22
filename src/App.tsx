@@ -32,6 +32,10 @@ import { Button, Icon, Modal, gameIcon } from "./ui";
 import Setup from "./Setup";
 import GameView from "./GameView";
 type InstallPrompt = Event & { prompt: () => Promise<void> };
+const standaloneMode = "(display-mode: standalone)";
+const isStandalone = () =>
+  matchMedia(standaloneMode).matches ||
+  (navigator as Navigator & { standalone?: boolean }).standalone === true;
 export default function App() {
   const [store, setStore] = useState(loadStore);
   const [route, setRoute] = useState(location.hash.slice(1) || "/");
@@ -40,6 +44,7 @@ export default function App() {
     null,
   );
   const [installHelp, setInstallHelp] = useState(false);
+  const [installed, setInstalled] = useState(isStandalone);
   const t = store.language === "de" ? de : en;
   // Do not replace unsaved local scores with a persisted snapshot after a
   // quota/permission error. A successful subsequent write resumes syncing.
@@ -47,6 +52,13 @@ export default function App() {
     if (!storageError) return watchStore(setStore);
   }, [storageError]);
   useEffect(() => {
+    const displayMode = matchMedia(standaloneMode);
+    const onDisplayMode = () => setInstalled(isStandalone());
+    const onInstalled = () => {
+      setInstalled(true);
+      setInstallPrompt(null);
+      setInstallHelp(false);
+    };
     const navigate = () => {
       setRoute(location.hash.slice(1) || "/");
       window.scrollTo(0, 0);
@@ -57,9 +69,13 @@ export default function App() {
       setInstallPrompt(e as InstallPrompt);
     };
     window.addEventListener("beforeinstallprompt", onInstall);
+    window.addEventListener("appinstalled", onInstalled);
+    displayMode.addEventListener("change", onDisplayMode);
     return () => {
       window.removeEventListener("hashchange", navigate);
       window.removeEventListener("beforeinstallprompt", onInstall);
+      window.removeEventListener("appinstalled", onInstalled);
+      displayMode.removeEventListener("change", onDisplayMode);
     };
   }, []);
   useEffect(() => {
@@ -75,6 +91,7 @@ export default function App() {
   }, [store]);
   useEffect(() => {
     document.documentElement.lang = store.language;
+    document.title = t.documentTitle;
     const media = matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
       document.documentElement.dataset.theme =
@@ -87,7 +104,7 @@ export default function App() {
     apply();
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
-  }, [store.language, store.theme]);
+  }, [store.language, store.theme, t.documentTitle]);
   const go = (path: string) => {
     location.hash = path;
   };
@@ -145,7 +162,7 @@ export default function App() {
                       store.language,
                       { day: "numeric", month: "short", year: "numeric" },
                     )}{" "}
-                    · {game.rounds.length} {t.rounds}
+                    · {t.roundCount(game.rounds.length)}
                   </span>
                   <span className="history-names">
                     {game.players.join(", ")}
@@ -157,7 +174,7 @@ export default function App() {
                     {winners.map((i) => game.players[i]).join(" & ")}
                   </strong>
                   <span>
-                    {Math.max(...scores)} {t.points.toLowerCase()}
+                    {Math.max(...scores)} {t.pointsUnit}
                   </span>
                 </span>
                 <Icon icon={ChevronRight} />
@@ -323,10 +340,16 @@ export default function App() {
           <hr />
           <h3>{t.installTitle}</h3>
           <p>{t.installDesc}</p>
-          <Button secondary onClick={install}>
-            <Icon icon={Download} />
-            {t.install}
-          </Button>
+          {installed ? (
+            <p role="status">
+              <Icon icon={CheckCircle2} size={16} /> {t.installed}
+            </p>
+          ) : (
+            <Button secondary onClick={install}>
+              <Icon icon={Download} />
+              {t.install}
+            </Button>
+          )}
         </div>
         <p className="privacy-note">
           <Icon icon={ShieldCheck} size={18} />
@@ -547,12 +570,14 @@ export default function App() {
           gametracker.
         </a>
         <span>{t.madeFor}</span>
-        <button onClick={install}>
-          <Icon icon={Download} size={15} />
-          {t.install}
-        </button>
+        {!installed && (
+          <button onClick={install}>
+            <Icon icon={Download} size={15} />
+            {t.install}
+          </button>
+        )}
       </footer>
-      {installHelp && (
+      {installHelp && !installed && (
         <Modal title={t.install} onClose={() => setInstallHelp(false)} t={t}>
           <p>{t.installHelp}</p>
           <p className="muted">{t.installDesc}</p>
