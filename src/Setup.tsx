@@ -77,7 +77,7 @@ export default function Setup({
       rounds: [],
       stage: rules.firstStage,
       draft: emptyDraft(names.length),
-      bids: [],
+      bids: emptyDraft(names.length),
       keepPlaying: false,
       createdAt: new Date().toISOString(),
     };

@@ -11,7 +11,7 @@ export type Game = {
   rounds: Round[];
   stage: Stage;
   draft: string[];
-  bids: number[];
+  bids: string[];
   keepPlaying: boolean;
   createdAt: string;
   finishedAt?: string;

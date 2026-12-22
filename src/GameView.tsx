@@ -75,8 +75,10 @@ export default function GameView({
     else onChange(next);
   };
   const draftValid = rules.validateDraft(g);
-  const hasAll = g.draft.every((v) => v !== "");
-  const totalDraft = g.draft.reduce((s, v) => s + Number(v), 0);
+  const inputField = wizard && g.stage === "bids" ? "bids" : "draft";
+  const inputs = g[inputField];
+  const hasAll = inputs.every((v) => v !== "");
+  const totalDraft = inputs.reduce((s, v) => s + Number(v), 0);
   const finish = () => {
     if (confirm(t.finishConfirm)) onFinish(g);
   };
@@ -198,7 +200,7 @@ export default function GameView({
                     patch({
                       stage: wizard ? "bids" : "scores",
                       draft: emptyDraft(g.players.length),
-                      bids: [],
+                      bids: emptyDraft(g.players.length),
                     })
                   }
                 >
@@ -225,8 +227,6 @@ export default function GameView({
                 if (!draftValid) return;
                 if (wizard && g.stage === "bids")
                   patch({
-                    bids: g.draft.map(Number),
-                    draft: emptyDraft(g.players.length),
                     stage: "actual",
                   });
                 else recordRound();
@@ -293,11 +293,11 @@ export default function GameView({
                       step="1"
                       min={wizard ? 0 : -1000000}
                       max={wizard ? round : 1000000}
-                      value={g.draft[i]}
+                      value={inputs[i]}
                       placeholder="–"
                       onChange={(e) =>
                         patch({
-                          draft: g.draft.map((v, k) =>
+                          [inputField]: inputs.map((v, k) =>
                             k === i ? e.target.value : v,
                           ),
                         })
@@ -347,9 +347,7 @@ export default function GameView({
                 <button
                   type="button"
                   className="back-link center-link"
-                  onClick={() =>
-                    patch({ stage: "bids", draft: g.bids.map(String) })
-                  }
+                  onClick={() => patch({ stage: "bids" })}
                 >
                   <Icon icon={ArrowLeft} size={15} />
                   {t.changeBids}

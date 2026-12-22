@@ -53,12 +53,14 @@ export const wizard: GameModule = {
     roundOrder(game.players.length, game.starter, game.rounds.length + 1),
   validateDraft: (game) =>
     game.stage === "bids"
-      ? validBids(game.draft, game.rounds.length + 1, game.restricted)
+      ? validBids(game.bids, game.rounds.length + 1, game.restricted)
       : validActual(game.draft, game.rounds.length + 1),
   scoreRound: (game) => ({
-    bids: [...game.bids],
+    bids: game.bids.map(Number),
     actual: game.draft.map(Number),
-    scores: game.bids.map((bid, i) => wizardScore(bid, Number(game.draft[i]))),
+    scores: game.bids.map((bid, i) =>
+      wizardScore(Number(bid), Number(game.draft[i])),
+    ),
   }),
   isComplete: (game) =>
     game.rounds.length === wizardRoundCount(game.players.length),
