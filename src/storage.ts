@@ -1,4 +1,6 @@
 import type { Game, PlayerSet } from "./games/types";
+import { targetReached, totals } from "./games/counter";
+import { wizardRoundCount } from "./games/wizard";
 export type Store = {
   active: Partial<Record<"counter" | "wizard", Game>>;
   history: Game[];
@@ -9,6 +11,30 @@ export type Store = {
 export const STORAGE_KEY = "gametracker.v1";
 export function emptyStore(): Store {
   return { active: {}, history: [], sets: [], language: "en", theme: "system" };
+}
+export function canContinueGame(game: Game): boolean {
+  return (
+    !!game.finishedAt &&
+    (game.kind === "counter" ||
+      game.rounds.length < wizardRoundCount(game.players.length))
+  );
+}
+export function continueGame(store: Store, id: string): Store {
+  const game = store.history.find((g) => g.id === id);
+  if (!game || !canContinueGame(game)) return store;
+  const { finishedAt, ...activeGame } = game;
+  if (
+    game.kind === "counter" &&
+    game.rounds.length > 0 &&
+    targetReached(totals(game.rounds, game.players.length), game.target)
+  ) {
+    activeGame.keepPlaying = true;
+  }
+  return {
+    ...store,
+    active: { ...store.active, [game.kind]: activeGame },
+    history: store.history.filter((g) => g.id !== id),
+  };
 }
 export function loadStore(): Store {
   try {

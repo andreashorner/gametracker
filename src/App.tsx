@@ -23,7 +23,14 @@ import {
   House,
 } from "lucide-react";
 import { en, de } from "./i18n";
-import { loadStore, rememberSet, STORAGE_KEY, watchStore } from "./storage";
+import {
+  canContinueGame,
+  continueGame,
+  loadStore,
+  rememberSet,
+  STORAGE_KEY,
+  watchStore,
+} from "./storage";
 import type { Game, GameKind } from "./games/types";
 import { totals, winnerIndices } from "./games/counter";
 import { gameKinds } from "./games";
@@ -118,6 +125,11 @@ export default function App() {
       return { ...s, active, history: [finished, ...s.history] };
     });
     go(`/history/${game.id}`);
+  };
+  const resumePastGame = (game: Game) => {
+    if (store.active[game.kind] && !confirm(t.replaceConfirm)) return;
+    setStore((s) => continueGame(s, game.id));
+    location.replace(`#/game/${game.kind}`);
   };
   const newGame = (kind: GameKind) => go(`/setup/${kind}`);
   const install = async () => {
@@ -257,6 +269,9 @@ export default function App() {
         onNew={() => newGame(game.kind)}
         onBack={() => go("/history")}
         onHistory={() => go("/history")}
+        onContinue={
+          canContinueGame(game) ? () => resumePastGame(game) : undefined
+        }
         onDelete={() => deleteHistory(game.id)}
       />
     ) : (
