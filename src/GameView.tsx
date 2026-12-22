@@ -60,7 +60,16 @@ export default function GameView({
       // Keep the round heading visible too, including after a long scoreboard.
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       if (g.stage === "bids" || g.stage === "actual") {
-        roundFormRef.current?.querySelector("h2")?.focus({ preventScroll: true });
+        const form = roundFormRef.current;
+        const heading = form?.querySelector("h2");
+        // Short landscape screens cannot fit the page and entry headings.
+        if (
+          heading &&
+          heading.getBoundingClientRect().bottom > window.innerHeight
+        ) {
+          form?.scrollIntoView({ block: "start", behavior: "instant" });
+        }
+        heading?.focus({ preventScroll: true });
       }
     }
   }, [g.stage, wizard]);
@@ -477,9 +486,7 @@ function ScoreTable({
     <section className="panel score-panel">
       <div className="score-table-heading">
         <h2>{t.scoreboard}</h2>
-        <span className="small muted">
-          {t.roundCount(game.rounds.length)}
-        </span>
+        <span className="small muted">{t.roundCount(game.rounds.length)}</span>
       </div>
       <p className="small muted">{t.scoreHint}</p>
       {scrollState.overflow && (
