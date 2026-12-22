@@ -40,3 +40,17 @@ export function rememberSet(sets: PlayerSet[], players: string[]): PlayerSet[] {
     ...sets.filter((s) => signature(s.players) !== signature(players)),
   ].slice(0, 10);
 }
+
+// An inactive tab must adopt newer games before writing its next change.
+export function watchStore(onChange: (store: Store) => void): () => void {
+  const refresh = () => onChange(loadStore());
+  const changed = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY || event.key === null) refresh();
+  };
+  window.addEventListener("storage", changed);
+  window.addEventListener("focus", refresh);
+  return () => {
+    window.removeEventListener("storage", changed);
+    window.removeEventListener("focus", refresh);
+  };
+}

@@ -23,7 +23,7 @@ import {
   House,
 } from "lucide-react";
 import { en, de } from "./i18n";
-import { loadStore, rememberSet, STORAGE_KEY } from "./storage";
+import { loadStore, rememberSet, STORAGE_KEY, watchStore } from "./storage";
 import type { Game, GameKind } from "./games/types";
 import { totals, winnerIndices } from "./games/counter";
 import { gameKinds } from "./games";
@@ -41,6 +41,7 @@ export default function App() {
   );
   const [installHelp, setInstallHelp] = useState(false);
   const t = store.language === "de" ? de : en;
+  useEffect(() => watchStore(setStore), []);
   useEffect(() => {
     const navigate = () => {
       setRoute(location.hash.slice(1) || "/");
@@ -59,7 +60,10 @@ export default function App() {
   }, []);
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      const serialized = JSON.stringify(store);
+      if (localStorage.getItem(STORAGE_KEY) !== serialized) {
+        localStorage.setItem(STORAGE_KEY, serialized);
+      }
       setStorageError(false);
     } catch {
       setStorageError(true);
