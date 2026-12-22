@@ -102,7 +102,7 @@ export default function Setup({
           <div className="panel-heading">
             <h2>{t.players}</h2>
             <span className="pill">
-              {players.length} {t.players.toLowerCase()}
+              {players.length} {t.playersUnit}
             </span>
           </div>
           {kind === "wizard" && <p className="small muted">{t.reorderHelp}</p>}
@@ -198,7 +198,7 @@ export default function Setup({
                   value={target}
                   onChange={(e) => setTarget(e.target.value)}
                 />
-                <span>{t.points.toLowerCase()}</span>
+                <span>{t.pointsUnit}</span>
               </div>
               {tried && !validTarget && (
                 <p className="error">{t.targetInvalid}</p>
@@ -220,7 +220,7 @@ export default function Setup({
               </label>
               <p className="small muted">
                 {validCount
-                  ? `${wizardRoundCount(players.length)} ${t.rounds} · `
+                  ? `${t.roundCount(wizardRoundCount(players.length))} · `
                   : ""}
                 {t.starterHelp}
               </p>
