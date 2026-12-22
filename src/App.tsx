@@ -22,7 +22,7 @@ import {
   ChevronRight,
   House,
 } from "lucide-react";
-import { en, de } from "./i18n";
+import { en, de, resolveLanguage } from "./i18n";
 import {
   canContinueGame,
   continueGame,
@@ -52,7 +52,8 @@ export default function App() {
   );
   const [installHelp, setInstallHelp] = useState(false);
   const [installed, setInstalled] = useState(isStandalone);
-  const t = store.language === "de" ? de : en;
+  const language = resolveLanguage(store.languagePreference);
+  const t = language === "de" ? de : en;
   // Do not replace unsaved local scores with a persisted snapshot after a
   // quota/permission error. A successful subsequent write resumes syncing.
   useEffect(() => {
@@ -97,7 +98,7 @@ export default function App() {
     }
   }, [store]);
   useEffect(() => {
-    document.documentElement.lang = store.language;
+    document.documentElement.lang = language;
     document.title = t.documentTitle;
     const media = matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
@@ -111,7 +112,7 @@ export default function App() {
     apply();
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
-  }, [store.language, store.theme, t.documentTitle]);
+  }, [language, store.theme, t.documentTitle]);
   const go = (path: string) => {
     location.hash = path;
   };
@@ -170,10 +171,11 @@ export default function App() {
                 <span className="history-info">
                   <strong>{title(game.kind)}</strong>
                   <span>
-                    {new Date(game.finishedAt!).toLocaleDateString(
-                      store.language,
-                      { day: "numeric", month: "short", year: "numeric" },
-                    )}{" "}
+                    {new Date(game.finishedAt!).toLocaleDateString(language, {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}{" "}
                     · {t.roundCount(game.rounds.length)}
                   </span>
                   <span className="history-names">
@@ -331,11 +333,13 @@ export default function App() {
               <button
                 key={l}
                 lang={l}
-                className={store.language === l ? "active" : ""}
-                onClick={() => setStore((s) => ({ ...s, language: l }))}
+                className={language === l ? "active" : ""}
+                onClick={() =>
+                  setStore((s) => ({ ...s, languagePreference: l }))
+                }
               >
                 {l === "en" ? "English" : "Deutsch"}
-                {store.language === l && <Icon icon={Check} size={16} />}
+                {language === l && <Icon icon={Check} size={16} />}
               </button>
             ))}
           </div>
@@ -519,11 +523,14 @@ export default function App() {
               onClick={() =>
                 setStore((s) => ({
                   ...s,
-                  language: s.language === "en" ? "de" : "en",
+                  languagePreference:
+                    resolveLanguage(s.languagePreference) === "en"
+                      ? "de"
+                      : "en",
                 }))
               }
             >
-              {store.language.toUpperCase()}
+              {language.toUpperCase()}
             </button>
             <button
               className="icon-button"

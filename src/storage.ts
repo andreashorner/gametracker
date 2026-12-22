@@ -1,16 +1,17 @@
 import type { Game, PlayerSet } from "./games/types";
 import { targetReached, totals } from "./games/counter";
 import { wizardRoundCount } from "./games/wizard";
+import type { Language } from "./i18n";
 export type Store = {
   active: Partial<Record<"counter" | "wizard", Game>>;
   history: Game[];
   sets: PlayerSet[];
-  language: "en" | "de";
+  languagePreference?: Language;
   theme: "system" | "light" | "dark";
 };
 export const STORAGE_KEY = "gametracker.v1";
 export function emptyStore(): Store {
-  return { active: {}, history: [], sets: [], language: "en", theme: "system" };
+  return { active: {}, history: [], sets: [], theme: "system" };
 }
 export function canContinueGame(game: Game): boolean {
   return (
@@ -49,11 +50,18 @@ export function loadStore(): Store {
       typeof parsed.active !== "object"
     )
       return emptyStore();
+    const { language, languagePreference, ...saved } = parsed;
+    const preference =
+      languagePreference === "en" || languagePreference === "de"
+        ? languagePreference
+        : language === "de"
+          ? language
+          : undefined;
     return {
       ...emptyStore(),
-      ...parsed,
-      language: parsed.language === "de" ? "de" : "en",
-      theme: ["light", "dark"].includes(parsed.theme) ? parsed.theme : "system",
+      ...saved,
+      ...(preference && { languagePreference: preference }),
+      theme: ["light", "dark"].includes(saved.theme) ? saved.theme : "system",
     };
   } catch {
     return emptyStore();
