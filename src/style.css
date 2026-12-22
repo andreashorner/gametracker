@@ -605,36 +605,6 @@ main {
   background: var(--green);
   border-radius: 50%;
 }
-.local-banner {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  padding: 26px 30px;
-  margin: 28px 0 42px;
-  background: #eeeee8;
-  border: 1px solid #e5e5db;
-  border-radius: 13px;
-}
-.local-icon {
-  color: #8c9b7c;
-  width: 43px;
-  flex-shrink: 0;
-}
-.local-banner h3 {
-  font-size: 14px;
-  letter-spacing: -0.1px;
-  margin-bottom: 5px;
-}
-.local-banner p {
-  font-size: 11px;
-  color: var(--muted);
-}
-.local-decoration {
-  margin-left: auto;
-  font-size: 30px;
-  color: #b2baa1;
-  padding-left: 20px;
-}
 .recent-section {
   margin: 40px 0;
 }
@@ -1718,10 +1688,6 @@ tfoot td {
   background: var(--peach);
   color: var(--orange);
 }
-[data-theme="dark"] .local-banner {
-  background: #282b25;
-  border-color: #383d31;
-}
 [data-theme="dark"] .hero-art {
   filter: brightness(0.8);
 }
@@ -2014,29 +1980,6 @@ tfoot td {
   .card-history {
     font-size: 10px;
     margin-top: 12px;
-  }
-  .local-banner {
-    gap: 13px;
-    padding: 21px;
-    margin: 23px 0 30px;
-    align-items: start;
-  }
-  .local-icon {
-    width: 27px;
-    margin-top: 2px;
-  }
-  .local-icon svg {
-    width: 25px;
-  }
-  .local-banner h3 {
-    font-size: 12px;
-  }
-  .local-banner p {
-    font-size: 10px;
-    line-height: 1.8;
-  }
-  .local-decoration {
-    display: none;
   }
   footer {
     padding: 22px 20px;

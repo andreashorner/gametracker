@@ -30,6 +30,27 @@ function renderHistory(game: Game, language: Store["language"]) {
 
 afterEach(() => vi.unstubAllGlobals());
 
+describe("homepage", () => {
+  it.each([
+    ["de", "Was spielen wir?"],
+    ["de-AT", "Was spielen wir?"],
+    ["en-GB", "What are we playing?"],
+    ["fr-FR", "What are we playing?"],
+  ])(
+    "uses the browser language %s when supported, without the banner",
+    (language, heading) => {
+      vi.stubGlobal("matchMedia", () => ({ matches: false }));
+      vi.stubGlobal("navigator", { language });
+      vi.stubGlobal("location", { hash: "#/" });
+      vi.stubGlobal("localStorage", { getItem: () => null });
+      const markup = renderToStaticMarkup(<App />);
+      expect(markup).toContain(`<h2>${heading}</h2>`);
+      expect(markup).not.toContain("Just you and your game.");
+      expect(markup).not.toContain("Nur ihr und euer Spiel.");
+    },
+  );
+});
+
 describe("past game details", () => {
   it.each([
     ["en", "Continue game"],
