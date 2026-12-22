@@ -126,6 +126,7 @@ export const en = {
   preferences: "Make yourself at home.",
   preferencesSub: "Your preferences are saved on this device.",
   install: "Install app",
+  installed: "App installed",
   installHelp:
     "On iPhone or iPad: tap Share, then Add to Home Screen. On other devices, use your browser’s Install app option.",
   installDesc:
@@ -285,6 +286,7 @@ export const de: Translation = {
   preferences: "Mach’s dir gemütlich.",
   preferencesSub: "Deine Einstellungen werden auf diesem Gerät gespeichert.",
   install: "App installieren",
+  installed: "App installiert",
   installHelp:
     "Auf iPhone oder iPad: „Teilen“ und dann „Zum Home-Bildschirm“ wählen. Auf anderen Geräten: „App installieren“ im Browsermenü wählen.",
   installDesc:
