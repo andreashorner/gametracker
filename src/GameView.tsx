@@ -47,10 +47,19 @@ export default function GameView({
   onHistory: () => void;
   onDelete?: () => void;
 }) {
-  const [editing, setEditing] = useState<number | null>(null);
+  const [editing, setEditing] = useState<{
+    round: number;
+    player: number;
+  } | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const rules = games[g.kind];
   const wizard = g.kind === "wizard",
     finished = !!g.finishedAt;
+  useEffect(() => {
+    if (wizard) return;
+    headingRef.current?.focus({ preventScroll: true });
+    headingRef.current?.scrollIntoView({ block: "start" });
+  }, [g.id, g.stage, g.rounds.length, finished, wizard]);
   const roundFormRef = useRef<HTMLFormElement>(null);
   const previousStage = useRef(g.stage);
   useEffect(() => {
@@ -93,6 +102,11 @@ export default function GameView({
   const draftValid = rules.validateDraft(g);
   const inputField = wizard && g.stage === "bids" ? "bids" : "draft";
   const inputs = g[inputField];
+  const invalidPlayers = wizard
+    ? []
+    : inputs.flatMap((value, i) =>
+        value.trim() !== "" && !validScores([value]) ? [g.players[i]] : [],
+      );
   const hasAll = inputs.every((v) => v !== "");
   const totalDraft = inputs.reduce((s, v) => s + Number(v), 0);
   const finish = () => {
@@ -116,7 +130,7 @@ export default function GameView({
             <Icon icon={gameIcon(g.kind)} size={17} />
             {t[g.kind]}
           </span>
-          <h1>
+          <h1 ref={headingRef} tabIndex={wizard ? undefined : -1}>
             {finished ? t.summary : tally ? t.tally : `${t.round} ${round}`}
           </h1>
           <p>
@@ -317,6 +331,14 @@ export default function GameView({
                       max={wizard ? round : 1000000}
                       value={inputs[i]}
                       placeholder="–"
+                      aria-invalid={
+                        !wizard && inputs[i] !== "" && !validScores([inputs[i]])
+                      }
+                      aria-describedby={
+                        !wizard && inputs[i] !== "" && !validScores([inputs[i]])
+                          ? "counter-score-error"
+                          : undefined
+                      }
                       onChange={(e) =>
                         patch({
                           [inputField]: inputs.map((v, k) =>
@@ -358,6 +380,14 @@ export default function GameView({
                     </p>
                   )}
                 </>
+              ) : invalidPlayers.length ? (
+                <p
+                  id="counter-score-error"
+                  className="small error"
+                  role="alert"
+                >
+                  {invalidPlayers.join(", ")}: {t.counterScoreInvalid}
+                </p>
               ) : (
                 <p className="small muted">{t.negativeHelp}</p>
               )}
@@ -416,14 +446,15 @@ export default function GameView({
       )}
       {editing !== null && (
         <RoundEditor
-          key={editing}
+          key={`${editing.round}-${editing.player}`}
           game={g}
-          index={editing}
+          index={editing.round}
+          player={editing.player}
           t={t}
           onClose={() => setEditing(null)}
           onSave={(entry) => {
             patch({
-              rounds: g.rounds.map((r, i) => (i === editing ? entry : r)),
+              rounds: g.rounds.map((r, i) => (i === editing.round ? entry : r)),
             });
             setEditing(null);
           }}
@@ -440,7 +471,7 @@ function ScoreTable({
 }: {
   game: Game;
   t: Translation;
-  onEdit: (round: number) => void;
+  onEdit: (selection: { round: number; player: number }) => void;
 }) {
   const allTotals = totals(game.rounds, game.players.length);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -476,9 +507,7 @@ function ScoreTable({
     <section className="panel score-panel">
       <div className="score-table-heading">
         <h2>{t.scoreboard}</h2>
-        <span className="small muted">
-          {t.roundCount(game.rounds.length)}
-        </span>
+        <span className="small muted">{t.roundCount(game.rounds.length)}</span>
       </div>
       <p className="small muted">{t.scoreHint}</p>
       {scrollState.overflow && (
@@ -537,7 +566,7 @@ function ScoreTable({
                   <td key={i}>
                     <button
                       className={`score-cell ${score < 0 ? "negative" : score > 0 ? "positive" : ""}`}
-                      onClick={() => onEdit(index)}
+                      onClick={() => onEdit({ round: index, player: i })}
                       aria-label={`${t.editRound(index + 1)}: ${game.players[i]}, ${score}`}
                     >
                       {score > 0 ? "+" : ""}
@@ -575,12 +604,14 @@ function ScoreTable({
 function RoundEditor({
   game,
   index,
+  player,
   t,
   onClose,
   onSave,
 }: {
   game: Game;
   index: number;
+  player: number;
   t: Translation;
   onClose: () => void;
   onSave: (round: Round) => void;
@@ -591,6 +622,20 @@ function RoundEditor({
     (wizard ? r.actual! : r.scores).map(String),
   );
   const [bids, setBids] = useState(r.bids?.map(String) ?? []);
+  useEffect(() => {
+    if (wizard) return;
+    const input = document.getElementById(
+      `edit-value-${player}`,
+    ) as HTMLInputElement | null;
+    input?.focus({ preventScroll: true });
+    input?.select();
+    input?.scrollIntoView({ block: "nearest" });
+  }, [player, wizard]);
+  const invalidPlayers = wizard
+    ? []
+    : values.flatMap((value, i) =>
+        value.trim() !== "" && !validScores([value]) ? [game.players[i]] : [],
+      );
   const valid = wizard
     ? validActual(values, index + 1) &&
       validBids(bids, index + 1, game.restricted)
@@ -598,6 +643,7 @@ function RoundEditor({
   return (
     <Modal title={t.editRound(index + 1)} onClose={onClose} t={t}>
       <form
+        className={wizard ? undefined : "counter-round-editor"}
         onSubmit={(e) => {
           e.preventDefault();
           if (valid)
@@ -648,6 +694,14 @@ function RoundEditor({
                   inputMode={wizard ? "numeric" : "text"}
                   min={wizard ? 0 : -1000000}
                   max={wizard ? index + 1 : 1000000}
+                  aria-invalid={
+                    !wizard && values[i] !== "" && !validScores([values[i]])
+                  }
+                  aria-describedby={
+                    !wizard && values[i] !== "" && !validScores([values[i]])
+                      ? "counter-edit-error"
+                      : undefined
+                  }
                   value={values[i]}
                   onChange={(e) =>
                     setValues((v) =>
@@ -659,6 +713,11 @@ function RoundEditor({
             </div>
           </div>
         ))}
+        {invalidPlayers.length > 0 && (
+          <p id="counter-edit-error" className="small error" role="alert">
+            {invalidPlayers.join(", ")}: {t.counterScoreInvalid}
+          </p>
+        )}
         {wizard && !validActual(values, index + 1) && (
           <p className="small error">{t.actualInvalid}</p>
         )}

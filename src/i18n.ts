@@ -141,6 +141,7 @@ export const en = {
   roundSummary: "Round complete",
   allSaved: "Progress saved automatically",
   negativeHelp: "Whole numbers, including negative points, are welcome.",
+  counterScoreInvalid: "Enter a whole number from −1,000,000 to 1,000,000.",
   editActual:
     "Update bids and tricks for the whole round. Totals recalculate automatically.",
   summary: "Results",
@@ -301,6 +302,7 @@ export const de: Translation = {
   roundSummary: "Runde abgeschlossen",
   allSaved: "Fortschritt wird automatisch gespeichert",
   negativeHelp: "Ganze Zahlen, auch Minuspunkte, sind willkommen.",
+  counterScoreInvalid: "Gib eine ganze Zahl von −1.000.000 bis 1.000.000 ein.",
   editActual:
     "Ändere Ansagen und Stiche für die ganze Runde. Die Gesamtpunkte werden automatisch neu berechnet.",
   summary: "Ergebnis",

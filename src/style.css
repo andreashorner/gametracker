@@ -1712,6 +1712,42 @@ tfoot td {
   text-align: center;
   font-size: 18px;
 }
+.counter-round-editor .edit-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.counter-round-editor .edit-player > label {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+.counter-round-editor .edit-player > label .avatar {
+  flex-shrink: 0;
+}
+.counter-round-editor .edit-player > div {
+  width: 100px;
+  flex-shrink: 0;
+}
+.counter-round-editor .modal-actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--surface);
+  padding: 12px 0;
+}
+.counter-round-editor input {
+  /* Leave room for the sticky actions, including when the buttons wrap. */
+  scroll-margin-block: 12px 160px;
+}
+.game-page input[aria-invalid="true"],
+.counter-round-editor input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.play-heading h1 {
+  scroll-margin-top: 20px;
+}
 [data-theme="dark"] {
   color-scheme: dark;
   --bg: #191921;
