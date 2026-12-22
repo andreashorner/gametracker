@@ -1725,11 +1725,11 @@ tfoot td {
   background: #9470df;
 }
 [data-theme="dark"] .button.primary {
-  background: #9774df;
-  color: #fff;
+  background: var(--purple);
+  color: var(--bg);
 }
 [data-theme="dark"] .button.primary:hover {
-  background: #a080e7;
+  background: var(--purple-hover);
 }
 [data-theme="dark"] .wizard > .button.primary {
   background: var(--peach);
