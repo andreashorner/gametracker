@@ -424,7 +424,6 @@ export default function App() {
               <h2>{t.choose}</h2>
               <p>{t.chooseSub}</p>
             </div>
-            <span className="section-count">02</span>
           </div>
           <div className="game-grid">
             {gameKinds.map((k) => (

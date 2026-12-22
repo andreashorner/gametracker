@@ -45,6 +45,7 @@ describe("homepage", () => {
       const markup = renderToStaticMarkup(<App />);
       expect(markup).toContain(`<h2>${heading}</h2>`);
       expect(markup).not.toContain(banner);
+      expect(markup).not.toContain(">02</span>");
     },
   );
 });
