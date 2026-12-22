@@ -1,7 +1,33 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { emptyStore, loadStore, rememberSet, STORAGE_KEY } from "./storage";
+import {
+  emptyStore,
+  loadStore,
+  rememberSet,
+  STORAGE_KEY,
+  watchStore,
+} from "./storage";
 afterEach(() => vi.unstubAllGlobals());
 describe("local data", () => {
+  it("adopts another tab’s game before a preference update and stops watching on cleanup", () => {
+    const events = new EventTarget();
+    vi.stubGlobal("window", events);
+    let data = emptyStore();
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(data) });
+    let staleTab = emptyStore();
+    const stop = watchStore((next) => {
+      staleTab = next;
+    });
+    data = { ...data, sets: [{ id: "new", players: ["Alex", "Sam"] }] };
+    const event = new Event("storage");
+    Object.defineProperty(event, "key", { value: STORAGE_KEY });
+    events.dispatchEvent(event);
+    staleTab = { ...staleTab, language: "de" };
+    expect(staleTab.sets).toEqual(data.sets);
+    stop();
+    data = emptyStore();
+    events.dispatchEvent(event);
+    expect(staleTab.sets).toHaveLength(1);
+  });
   it("remembers only the last ten unique player sets, regardless of seating order", () => {
     let sets = Array.from({ length: 12 }, (_, i) => ({
       id: String(i),
