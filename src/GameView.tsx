@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import {
   ArrowRight,
@@ -430,6 +430,35 @@ function ScoreTable({
   onEdit: (round: number) => void;
 }) {
   const allTotals = totals(game.rounds, game.players.length);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollId = useId();
+  const [scrollState, setScrollState] = useState({
+    overflow: false,
+    back: false,
+    next: false,
+  });
+  const measureScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setScrollState({
+      overflow: el.scrollWidth > el.clientWidth + 1,
+      back: el.scrollLeft > 1,
+      next: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
+    });
+  };
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(measureScroll);
+    observer.observe(el);
+    observer.observe(el.querySelector("table")!);
+    measureScroll();
+    return () => observer.disconnect();
+  }, []);
+  const scrollColumns = (direction: number) => {
+    const el = scrollRef.current;
+    if (el) el.scrollBy({ left: direction * el.clientWidth * 0.75 });
+  };
   return (
     <section className="panel score-panel">
       <div className="score-table-heading">
@@ -439,7 +468,40 @@ function ScoreTable({
         </span>
       </div>
       <p className="small muted">{t.scoreHint}</p>
-      <div className="table-scroll">
+      {scrollState.overflow && (
+        <div className="table-scroll-controls">
+          <span>{t.scrollScores}</span>
+          <div>
+            <button
+              type="button"
+              aria-label={t.previousPlayers}
+              aria-controls={scrollId}
+              disabled={!scrollState.back}
+              onClick={() => scrollColumns(-1)}
+            >
+              <Icon icon={ArrowLeft} size={18} />
+            </button>
+            <button
+              type="button"
+              aria-label={t.nextPlayers}
+              aria-controls={scrollId}
+              disabled={!scrollState.next}
+              onClick={() => scrollColumns(1)}
+            >
+              <Icon icon={ArrowRight} size={18} />
+            </button>
+          </div>
+        </div>
+      )}
+      <div
+        className="table-scroll"
+        id={scrollId}
+        ref={scrollRef}
+        onScroll={measureScroll}
+        role="region"
+        aria-label={t.scoreboard}
+        tabIndex={scrollState.overflow ? 0 : undefined}
+      >
         <table>
           <caption className="sr-only">{t.scoreboard}</caption>
           <thead>
