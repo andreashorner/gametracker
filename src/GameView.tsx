@@ -86,10 +86,11 @@ export default function GameView({
   }, [g.stage, wizard]);
   const round = g.rounds.length + 1,
     maxRounds = rules.roundCount(g.players.length) ?? 0;
+  const target = wizard ? undefined : g.target;
   const scores = totals(g.rounds, g.players.length),
-    winners = winnerIndices(scores);
+    winners = winnerIndices(scores, target);
   const standings = finished
-    ? ranking(scores)
+    ? ranking(scores, target)
     : scores.map((_, index) => ({ index, place: 0 }));
   const reached =
     !wizard &&
@@ -177,7 +178,7 @@ export default function GameView({
                 <h2>{winners.map((i) => g.players[i]).join(" & ")}</h2>
                 <p>
                   {winners.length > 1 ? t.sharedWin : t.winner} ·{" "}
-                  {Math.max(...scores)} {t.pointsUnit}
+                  {scores[winners[0]]} {t.pointsUnit}
                 </p>
               </div>
               <span className="winner-star" aria-hidden="true">

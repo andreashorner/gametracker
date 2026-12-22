@@ -34,18 +34,19 @@
 
 ### 1. Generic counter
 
-For games that are played in multiple rounds where players gain points until one player reaches a certain target score.
+For games that are played in multiple rounds where players gain or lose points until one player reaches a certain target score.
 
 Flow:
 - user presses button to start a new game
 - user enters the names of all players
   - previous player name sets are suggested from local storage (see General)
-- user enters the target score that needs to be reached
+- user enters a positive or negative whole-number target score (between −1,000,000 and 1,000,000, excluding zero)
 - the first round starts immediately and shows a table of the players next to a field where the user can enter the score of that player
+  - round scores may be positive, negative, or zero regardless of the target
 - when all scores are entered, a button becomes available to move on
 - on the next screen the current tally is displayed with a table of points per round
-  - if a player has reached the target score, a message is shown and a button to start a new game or keep playing is shown
-    - if several players pass the target in the same round, the highest total wins; ties are shared
+  - if a player's total is at or above a positive target, or at or below a negative target, a message is shown and a button to start a new game or keep playing is shown
+    - the highest total wins for a positive target and the lowest total wins for a negative target; ties are shared
     - after choosing "keep playing", no more win prompts are shown; the user ends the game manually
   - if no player has reached the target score, a button to move to the next round is shown
 - the next round again shows the score input fields and the loop repeats
