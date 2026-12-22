@@ -1284,6 +1284,41 @@ footer > button {
   max-width: 100%;
   scrollbar-width: thin;
 }
+.table-scroll:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: -2px;
+}
+.table-scroll-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--field);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.table-scroll-controls > div {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.table-scroll-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--purple);
+}
+.table-scroll-controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
 table {
   border-collapse: collapse;
   text-align: center;
