@@ -4,6 +4,7 @@ import {
   targetReached,
   totals,
   validScores,
+  validTarget,
   winnerIndices,
 } from "./counter";
 import {
@@ -44,6 +45,30 @@ describe("generic counter", () => {
     expect(targetReached([100, 100, 20], 100)).toBe(true);
     expect(winnerIndices([100, 100, 20])).toEqual([0, 1]);
     expect(winnerIndices([-20, -5])).toEqual([1]);
+  });
+  it.each(["-1000000", "-1", "1", "1000000"])(
+    "accepts %s as a Counter target",
+    (value) => expect(validTarget(value)).toBe(true),
+  );
+  it.each(["", " ", "-", "0", "-0", "-1.5", "-1000001", "1000001"])(
+    "rejects %j as a Counter target",
+    (value) => expect(validTarget(value)).toBe(false),
+  );
+  it("recognizes negative targets only when a total meets or falls below them", () => {
+    expect(targetReached([], -100)).toBe(false);
+    expect(targetReached([20, -99], -100)).toBe(false);
+    expect(targetReached([20, -100], -100)).toBe(true);
+    expect(targetReached([20, -110], -100)).toBe(true);
+  });
+  it("ranks the lowest totals first for a negative target and shares ties", () => {
+    const scores = [-100, -110, 20, -110];
+    expect(winnerIndices(scores, -100)).toEqual([1, 3]);
+    expect(ranking(scores, -100)).toEqual([
+      { index: 1, place: 1 },
+      { index: 3, place: 1 },
+      { index: 0, place: 3 },
+      { index: 2, place: 4 },
+    ]);
   });
   it("recomputes totals and winners when an earlier round is edited", () => {
     const rounds = [{ scores: [50, 30] }, { scores: [30, 60] }];

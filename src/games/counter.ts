@@ -4,21 +4,27 @@ export function totals(rounds: Round[], count: number): number[] {
     rounds.reduce((sum, r) => sum + r.scores[i], 0),
   );
 }
-export function winnerIndices(scores: number[]): number[] {
-  const best = Math.max(...scores);
+export function winnerIndices(scores: number[], target = 1): number[] {
+  const best = target < 0 ? Math.min(...scores) : Math.max(...scores);
   return scores.flatMap((score, i) => (score === best ? [i] : []));
 }
-export function ranking(scores: number[]): { index: number; place: number }[] {
+export function ranking(
+  scores: number[],
+  target = 1,
+): { index: number; place: number }[] {
+  const direction = target < 0 ? -1 : 1;
   return scores
     .map((score, index) => ({ score, index }))
-    .sort((a, b) => b.score - a.score)
+    .sort((a, b) => direction * (b.score - a.score))
     .map(({ score, index }, _, sorted) => ({
       index,
       place: sorted.findIndex((entry) => entry.score === score) + 1,
     }));
 }
 export function targetReached(scores: number[], target: number): boolean {
-  return scores.some((s) => s >= target);
+  return scores.some((score) =>
+    target < 0 ? score <= target : score >= target,
+  );
 }
 export function validScores(values: string[]): boolean {
   return (
@@ -30,6 +36,10 @@ export function validScores(values: string[]): boolean {
         Math.abs(Number(v)) <= 1_000_000,
     )
   );
+}
+
+export function validTarget(value: string): boolean {
+  return validScores([value]) && Number(value) !== 0;
 }
 
 export const counter: GameModule = {

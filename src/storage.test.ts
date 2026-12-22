@@ -179,6 +179,25 @@ describe("continuing past games", () => {
     );
   });
 
+  it.each([
+    [-99, false],
+    [-100, true],
+    [-101, true],
+  ])(
+    "resumes a Counter at %i against a target of -100",
+    (score, keepPlaying) => {
+      const negativeTarget = {
+        ...counter,
+        target: -100,
+        rounds: [{ scores: [score, 20, 50] }],
+      };
+      const store = { ...emptyStore(), history: [negativeTarget] };
+      expect(continueGame(store, counter.id).active.counter?.keepPlaying).toBe(
+        keepPlaying,
+      );
+    },
+  );
+
   it("resumes an early-finished Wizard game at its saved stage", () => {
     const store = { ...emptyStore(), history: [earlyWizard] };
     const resumed = continueGame(store, earlyWizard.id);

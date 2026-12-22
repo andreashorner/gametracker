@@ -61,7 +61,7 @@ export const en = {
   deleteSet: "Delete player set",
   noSets: "Player sets are saved automatically when you start a game.",
   targetHelp: "The first round to reach this total decides the winner.",
-  targetInvalid: "Enter a positive whole number up to 1,000,000.",
+  targetInvalid: "Enter a nonzero whole number from −1,000,000 to 1,000,000.",
   reorderHelp:
     "Use the arrows to set the seating order. Your saved player set won’t change.",
   moveUp: "Move up",
@@ -211,7 +211,8 @@ export const de: Translation = {
   deleteSet: "Gruppe löschen",
   noSets: "Gruppen werden beim Spielstart automatisch gespeichert.",
   targetHelp: "Die erste Runde, in der dieses Ziel erreicht wird, entscheidet.",
-  targetInvalid: "Gib eine positive ganze Zahl bis 1.000.000 ein.",
+  targetInvalid:
+    "Gib eine ganze Zahl von −1.000.000 bis 1.000.000 ein (außer 0).",
   reorderHelp:
     "Passe die Sitzreihenfolge mit den Pfeilen an. Die gespeicherte Gruppe bleibt unverändert.",
   moveUp: "Nach oben",
