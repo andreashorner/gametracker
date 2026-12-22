@@ -1,3 +1,18 @@
+export type Language = "en" | "de";
+
+export function resolveLanguage(preference?: Language): Language {
+  if (preference) return preference;
+  if (typeof navigator === "undefined") return "en";
+  const locales = navigator.languages?.length
+    ? navigator.languages
+    : [navigator.language];
+  for (const locale of locales) {
+    const primary = locale?.split("-", 1)[0].toLowerCase();
+    if (primary === "en" || primary === "de") return primary;
+  }
+  return "en";
+}
+
 export const en = {
   documentTitle: "GameTracker — Your game night companion",
   home: "Play",
