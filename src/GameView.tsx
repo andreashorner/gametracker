@@ -60,7 +60,8 @@ export default function GameView({
     targetReached(scores, g.target) &&
     !g.keepPlaying;
   const order = rules.order(g);
-  const tally = finished || g.stage === "tally";
+  // A correction can reach the target while the next round is being entered.
+  const tally = finished || g.stage === "tally" || reached;
   const patch = (p: Partial<Game>) => onChange({ ...g, ...p });
   const recordRound = () => {
     const entry = rules.scoreRound(g);
@@ -183,7 +184,6 @@ export default function GameView({
                     patch({
                       keepPlaying: true,
                       stage: "scores",
-                      draft: emptyDraft(g.players.length),
                     })
                   }
                 >
