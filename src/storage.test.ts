@@ -8,6 +8,15 @@ import {
 } from "./storage";
 afterEach(() => vi.unstubAllGlobals());
 describe("local data", () => {
+  it("does not reload an older persisted snapshot just because the tab gains focus", () => {
+    const events = new EventTarget();
+    vi.stubGlobal("window", events);
+    const update = vi.fn();
+    const stop = watchStore(update);
+    events.dispatchEvent(new Event("focus"));
+    expect(update).not.toHaveBeenCalled();
+    stop();
+  });
   it("adopts another tab’s game before a preference update and stops watching on cleanup", () => {
     const events = new EventTarget();
     vi.stubGlobal("window", events);

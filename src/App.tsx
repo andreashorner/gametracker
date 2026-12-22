@@ -41,7 +41,11 @@ export default function App() {
   );
   const [installHelp, setInstallHelp] = useState(false);
   const t = store.language === "de" ? de : en;
-  useEffect(() => watchStore(setStore), []);
+  // Do not replace unsaved local scores with a persisted snapshot after a
+  // quota/permission error. A successful subsequent write resumes syncing.
+  useEffect(() => {
+    if (!storageError) return watchStore(setStore);
+  }, [storageError]);
   useEffect(() => {
     const navigate = () => {
       setRoute(location.hash.slice(1) || "/");
