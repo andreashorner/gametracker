@@ -75,6 +75,7 @@ export default function App() {
   }, [store]);
   useEffect(() => {
     document.documentElement.lang = store.language;
+    document.title = t.documentTitle;
     const media = matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
       document.documentElement.dataset.theme =
@@ -87,7 +88,7 @@ export default function App() {
     apply();
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
-  }, [store.language, store.theme]);
+  }, [store.language, store.theme, t.documentTitle]);
   const go = (path: string) => {
     location.hash = path;
   };
@@ -145,7 +146,7 @@ export default function App() {
                       store.language,
                       { day: "numeric", month: "short", year: "numeric" },
                     )}{" "}
-                    · {game.rounds.length} {t.rounds}
+                    · {t.roundCount(game.rounds.length)}
                   </span>
                   <span className="history-names">
                     {game.players.join(", ")}
@@ -157,7 +158,7 @@ export default function App() {
                     {winners.map((i) => game.players[i]).join(" & ")}
                   </strong>
                   <span>
-                    {Math.max(...scores)} {t.points.toLowerCase()}
+                    {Math.max(...scores)} {t.pointsUnit}
                   </span>
                 </span>
                 <Icon icon={ChevronRight} />
