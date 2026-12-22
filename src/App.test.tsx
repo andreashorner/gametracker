@@ -19,10 +19,14 @@ const pastGame: Game = {
   finishedAt: "2026-12-22T18:30:00Z",
 };
 
-function renderHistory(game: Game, language: Store["language"]) {
-  const store = { ...emptyStore(), history: [game], language };
+function renderHistory(
+  game: Game,
+  languagePreference: Store["languagePreference"],
+  locale: Partial<Pick<Navigator, "language" | "languages">> = {},
+) {
+  const store = { ...emptyStore(), history: [game], languagePreference };
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
-  vi.stubGlobal("navigator", {});
+  vi.stubGlobal("navigator", locale);
   vi.stubGlobal("location", { hash: `#/history/${game.id}` });
   vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(store) });
   return renderToStaticMarkup(<App />);
@@ -37,7 +41,7 @@ describe("homepage", () => {
   ] as const)(
     "renders the homepage without the banner in %s",
     (language, heading, banner) => {
-      const store = { ...emptyStore(), language };
+      const store = { ...emptyStore(), languagePreference: language };
       vi.stubGlobal("matchMedia", () => ({ matches: false }));
       vi.stubGlobal("navigator", {});
       vi.stubGlobal("location", { hash: "#/" });
@@ -48,6 +52,24 @@ describe("homepage", () => {
       expect(markup).not.toContain(">02</span>");
     },
   );
+});
+
+describe("browser language defaults", () => {
+  it.each([
+    [{ languages: ["fr-FR", "DE-CH", "en-US"] }, "Spiel fortsetzen"],
+    [{ languages: ["en-GB", "de-DE"] }, "Continue game"],
+    [{ languages: [], language: "de-AT" }, "Spiel fortsetzen"],
+    [{ languages: ["fr-FR", "es-ES"] }, "Continue game"],
+    [{}, "Continue game"],
+  ] as const)("uses %j when no language is saved", (locale, label) => {
+    expect(renderHistory(pastGame, undefined, locale)).toContain(`>${label}<`);
+  });
+
+  it("uses a saved English preference over a German browser", () => {
+    expect(renderHistory(pastGame, "en", { language: "de-DE" })).toContain(
+      ">Continue game<",
+    );
+  });
 });
 
 describe("past game details", () => {

@@ -33,7 +33,7 @@ describe("local data", () => {
     const event = new Event("storage");
     Object.defineProperty(event, "key", { value: STORAGE_KEY });
     events.dispatchEvent(event);
-    staleTab = { ...staleTab, language: "de" };
+    staleTab = { ...staleTab, languagePreference: "de" };
     expect(staleTab.sets).toEqual(data.sets);
     stop();
     data = emptyStore();
@@ -73,7 +73,7 @@ describe("local data", () => {
   it("loads settings and complete progress without losing draft entries", () => {
     const data = {
       ...emptyStore(),
-      language: "de",
+      languagePreference: "de",
       theme: "dark",
       active: { counter: { id: "test", draft: ["0", "-5"] } },
     };
@@ -82,6 +82,19 @@ describe("local data", () => {
         key === STORAGE_KEY ? JSON.stringify(data) : null,
     });
     expect(loadStore()).toEqual(data);
+  });
+  it("does not carry the old automatically saved English value forward", () => {
+    const data = { ...emptyStore(), language: "en", theme: "dark" };
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(data) });
+    expect(loadStore()).toStrictEqual({ ...emptyStore(), theme: "dark" });
+  });
+  it("retains an old German selection as an explicit preference", () => {
+    const data = { ...emptyStore(), language: "de" };
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(data) });
+    expect(loadStore()).toStrictEqual({
+      ...emptyStore(),
+      languagePreference: "de",
+    });
   });
   it("resumes older Wizard games without enforcing the saved bid restriction", () => {
     const game: Game & { restricted: boolean } = {
