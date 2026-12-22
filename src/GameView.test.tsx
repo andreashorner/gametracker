@@ -9,7 +9,6 @@ const game: Game = {
   kind: "counter",
   players: ["Maya", "Leo", "Nina", "Owen"],
   target: 100,
-  restricted: false,
   starter: 0,
   rounds: [],
   stage: "scores",

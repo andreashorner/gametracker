@@ -3,13 +3,12 @@ import { ranking, totals } from "./counter";
 import type { Game } from "./types";
 import { wizard } from "./wizard";
 
-it("matches every score from the restricted, reordered 20-round desktop playtest", () => {
+it("matches every score from the reordered 20-round desktop playtest", () => {
   const game: Game = {
     id: "desktop-playtest",
     kind: "wizard",
     players: ["Cora", "Ada", "Ben"],
     target: 100,
-    restricted: true,
     starter: 2,
     rounds: [],
     stage: "bids",

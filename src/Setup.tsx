@@ -38,7 +38,6 @@ export default function Setup({
   );
   const [original, setOriginal] = useState<string[] | null>(null);
   const [target, setTarget] = useState("100");
-  const [restricted, setRestricted] = useState(false);
   const [tried, setTried] = useState(false);
   const names = players.map((p) => p.trim());
   const validNames =
@@ -72,7 +71,6 @@ export default function Setup({
       kind,
       players: names,
       target: Number(target),
-      restricted,
       starter: Math.floor(Math.random() * names.length),
       rounds: [],
       stage: rules.firstStage,
@@ -205,26 +203,12 @@ export default function Setup({
               )}
             </>
           ) : (
-            <>
-              <label className="toggle-row">
-                <span>
-                  <strong>{t.optional}</strong>
-                  <span>{t.restriction}</span>
-                </span>
-                <input
-                  type="checkbox"
-                  checked={restricted}
-                  onChange={(e) => setRestricted(e.target.checked)}
-                />
-                <span className="switch" aria-hidden="true" />
-              </label>
-              <p className="small muted">
-                {validCount
-                  ? `${t.roundCount(wizardRoundCount(players.length))} · `
-                  : ""}
-                {t.starterHelp}
-              </p>
-            </>
+            <p className="small muted">
+              {validCount
+                ? `${t.roundCount(wizardRoundCount(players.length))} · `
+                : ""}
+              {t.starterHelp}
+            </p>
           )}
           <Button type="submit" className="wide">
             {t.letsPlay}

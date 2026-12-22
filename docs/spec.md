@@ -55,12 +55,12 @@ Flow:
   - previous player name sets are suggested from local storage (see General)
 - the order of players can be rearranged for this game (the order does not need to be saved as a new set for future selection)
 - a game with 3 players has 20 rounds, 4 players 15, 5 players 12, and 6 players 10 (only these player numbers are supported)
-- optional rule, as a toggle when starting the game (off by default): the last player to bid can't make the bids add up to the number of cards in the round
 - the player who starts the round rotates each round
 - the first round starts immediately, pick a random player
 - each successive round, select the next player from the list to start the round (loop back at the end of the list)
 - in the first round, each player receives 1 card, in the second 2 cards, and so on
 - at the start of each round, each player needs to predict how many tricks they will take
+  - each bid must be a whole number from 0 to the round's card count; the total of all bids is unrestricted
 - after all players have predicted, the round starts
 - at the end of the round, show a table with each player and an input for how many tricks they really took
   - the actual tricks must add up to the round's card count before moving on
