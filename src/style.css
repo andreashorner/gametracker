@@ -1060,6 +1060,7 @@ footer > button {
 }
 .round-form {
   padding: 29px;
+  scroll-margin-top: 16px;
 }
 .round-form-heading {
   display: flex;
@@ -2269,6 +2270,23 @@ tfoot td {
   }
   .score-cell > span {
     font-size: 9px;
+  }
+  .wizard-score-table th:not(:first-child),
+  .wizard-score-table td {
+    min-width: 82px;
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+  .wizard-score-table th:first-child {
+    min-width: 60px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .wizard-score-table .score-player-name {
+    display: block;
+    width: 72px;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   tfoot td {
     font-size: 14px;

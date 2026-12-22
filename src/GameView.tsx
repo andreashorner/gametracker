@@ -51,6 +51,18 @@ export default function GameView({
   const rules = games[g.kind];
   const wizard = g.kind === "wizard",
     finished = !!g.finishedAt;
+  const roundFormRef = useRef<HTMLFormElement>(null);
+  const previousStage = useRef(g.stage);
+  useEffect(() => {
+    const changed = previousStage.current !== g.stage;
+    previousStage.current = g.stage;
+    if (wizard && changed && (g.stage === "bids" || g.stage === "actual")) {
+      // A six-player form is taller than a phone: don't keep the submit
+      // button's scroll position when switching to the next entry step.
+      roundFormRef.current?.scrollIntoView({ block: "start" });
+      roundFormRef.current?.querySelector("h2")?.focus({ preventScroll: true });
+    }
+  }, [g.stage, wizard]);
   const round = g.rounds.length + 1,
     maxRounds = rules.roundCount(g.players.length) ?? 0;
   const scores = totals(g.rounds, g.players.length),
@@ -230,6 +242,7 @@ export default function GameView({
         <>
           <div className="play-layout">
             <form
+              ref={roundFormRef}
               className="panel round-form"
               onSubmit={(e) => {
                 e.preventDefault();
@@ -255,7 +268,7 @@ export default function GameView({
                   />
                 </span>
                 <div>
-                  <h2>
+                  <h2 tabIndex={wizard ? -1 : undefined}>
                     {wizard
                       ? g.stage === "bids"
                         ? t.bidTitle
@@ -502,14 +515,16 @@ function ScoreTable({
         aria-label={t.scoreboard}
         tabIndex={scrollState.overflow ? 0 : undefined}
       >
-        <table>
+        <table
+          className={game.kind === "wizard" ? "wizard-score-table" : undefined}
+        >
           <caption className="sr-only">{t.scoreboard}</caption>
           <thead>
             <tr>
               <th scope="col">{t.round}</th>
               {game.players.map((p, i) => (
                 <th key={i} scope="col">
-                  {p}
+                  <span className="score-player-name">{p}</span>
                 </th>
               ))}
             </tr>
