@@ -26,9 +26,6 @@ export const en = {
   resume: "Resume game",
   continueGame: "Continue game",
   newGame: "New game",
-  localTitle: "Just you and your game.",
-  localDesc:
-    "No accounts. No distractions. Your games stay on this device, ready whenever you are.",
   offlineReady: "Offline ready",
   savedLocally: "Saved on this device",
   recent: "Recently played",
@@ -178,9 +175,6 @@ export const de: Translation = {
   resume: "Spiel fortsetzen",
   continueGame: "Spiel fortsetzen",
   newGame: "Neues Spiel",
-  localTitle: "Nur ihr und euer Spiel.",
-  localDesc:
-    "Keine Konten. Keine Ablenkung. Deine Spiele bleiben auf diesem Gerät und sind jederzeit bereit.",
   offlineReady: "Offline verfügbar",
   savedLocally: "Auf diesem Gerät gespeichert",
   recent: "Zuletzt gespielt",

@@ -10,7 +10,16 @@ export type Store = {
 };
 export const STORAGE_KEY = "gametracker.v1";
 export function emptyStore(): Store {
-  return { active: {}, history: [], sets: [], language: "en", theme: "system" };
+  const browserLanguage = globalThis.navigator?.language
+    ?.split("-")[0]
+    .toLowerCase();
+  return {
+    active: {},
+    history: [],
+    sets: [],
+    language: browserLanguage === "de" ? "de" : "en",
+    theme: "system",
+  };
 }
 export function canContinueGame(game: Game): boolean {
   return (
@@ -37,9 +46,10 @@ export function continueGame(store: Store, id: string): Store {
   };
 }
 export function loadStore(): Store {
+  const defaults = emptyStore();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return emptyStore();
+    if (!raw) return defaults;
     const parsed = JSON.parse(raw);
     if (
       !parsed ||
@@ -48,15 +58,18 @@ export function loadStore(): Store {
       !parsed.active ||
       typeof parsed.active !== "object"
     )
-      return emptyStore();
+      return defaults;
     return {
-      ...emptyStore(),
+      ...defaults,
       ...parsed,
-      language: parsed.language === "de" ? "de" : "en",
+      language:
+        parsed.language === "en" || parsed.language === "de"
+          ? parsed.language
+          : defaults.language,
       theme: ["light", "dark"].includes(parsed.theme) ? parsed.theme : "system",
     };
   } catch {
-    return emptyStore();
+    return defaults;
   }
 }
 export function rememberSet(sets: PlayerSet[], players: string[]): PlayerSet[] {
