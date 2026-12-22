@@ -64,3 +64,10 @@ it.each([en, de])("shows Wizard setup without a house-rule toggle", (t) => {
   expect(html).not.toContain('type="checkbox"');
   expect(html).toContain(t.starterHelp);
 });
+
+it("allows signed Counter targets with a keyboard that can enter a minus sign", () => {
+  const { html } = savedSetButtons("counter", 2);
+  expect(html).toMatch(
+    /id="target"[^>]*inputMode="text"[^>]*min="-1000000"[^>]*max="1000000"/i,
+  );
+});

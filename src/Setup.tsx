@@ -14,6 +14,7 @@ import {
 import { Avatar, Button, Icon, emptyDraft, gameIcon } from "./ui";
 import type { Game, GameKind } from "./games/types";
 import type { Translation } from "./i18n";
+import { validTarget } from "./games/counter";
 import { wizardRoundCount } from "./games/wizard";
 import { games } from "./games";
 const uid = () => crypto.randomUUID();
@@ -46,10 +47,7 @@ export default function Setup({
   const validCount =
     players.length >= rules.minPlayers &&
     (!rules.maxPlayers || players.length <= rules.maxPlayers);
-  const validTarget =
-    Number.isSafeInteger(Number(target)) &&
-    Number(target) > 0 &&
-    Number(target) <= 1_000_000;
+  const targetValid = validTarget(target);
   const changePlayer = (index: number, value: string) => {
     setPlayers((p) => p.map((name, i) => (i === index ? value : name)));
     setOriginal(null);
@@ -64,7 +62,7 @@ export default function Setup({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setTried(true);
-    if (!validNames || !validCount || (kind === "counter" && !validTarget))
+    if (!validNames || !validCount || (kind === "counter" && !targetValid))
       return;
     const game: Game = {
       id: uid(),
@@ -190,15 +188,15 @@ export default function Setup({
                 <input
                   id="target"
                   type="number"
-                  inputMode="numeric"
-                  min="1"
+                  inputMode="text"
+                  min="-1000000"
                   max="1000000"
                   value={target}
                   onChange={(e) => setTarget(e.target.value)}
                 />
                 <span>{t.pointsUnit}</span>
               </div>
-              {tried && !validTarget && (
+              {tried && !targetValid && (
                 <p className="error">{t.targetInvalid}</p>
               )}
             </>
