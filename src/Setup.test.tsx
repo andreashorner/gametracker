@@ -20,6 +20,7 @@ function savedSetButtons(kind: GameKind, count: number, t = en) {
     ([button]) => button,
   );
   return {
+    html,
     apply: buttons.find((button) => button.includes(players.join(", "))),
     remove: buttons.find((button) =>
       button.includes(`aria-label="${t.deleteSet}"`),
@@ -56,4 +57,10 @@ describe("saved player set suggestions", () => {
   it("explains unavailable sets in the selected language", () => {
     expect(savedSetButtons("wizard", 2, de).apply).toContain(de.wizardCount);
   });
+});
+
+it.each([en, de])("shows Wizard setup without a house-rule toggle", (t) => {
+  const { html } = savedSetButtons("wizard", 3, t);
+  expect(html).not.toContain('type="checkbox"');
+  expect(html).toContain(t.starterHelp);
 });
