@@ -6,7 +6,6 @@ export type Game = {
   kind: GameKind;
   players: string[];
   target: number;
-  restricted: boolean;
   starter: number;
   rounds: Round[];
   stage: Stage;
