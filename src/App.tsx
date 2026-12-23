@@ -26,6 +26,9 @@ import { en, de, resolveLanguage } from "./i18n";
 import {
   canContinueGame,
   continueGame,
+  counterGameName,
+  counterGameNames,
+  groupHistoryByGameName,
   loadStore,
   rememberSet,
   STORAGE_KEY,
@@ -46,6 +49,7 @@ const isStandalone = () =>
 export default function App() {
   const [store, setStore] = useState(loadStore);
   const [route, setRoute] = useState(location.hash.slice(1) || "/");
+  const [groupPastGames, setGroupPastGames] = useState(false);
   const [storageError, setStorageError] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<InstallPrompt | null>(
     null,
@@ -172,7 +176,7 @@ export default function App() {
                   <Icon icon={gameIcon(game.kind)} />
                 </span>
                 <span className="history-info">
-                  <strong>{title(game.kind)}</strong>
+                  <strong>{counterGameName(game) ?? title(game.kind)}</strong>
                   <span>
                     {new Date(game.finishedAt!).toLocaleDateString(language, {
                       day: "numeric",
@@ -229,6 +233,7 @@ export default function App() {
         kind={kind}
         t={t}
         sets={store.sets}
+        pastGameNames={kind === "counter" ? counterGameNames(store.history) : []}
         onDeleteSet={(id) =>
           setStore((s) => ({ ...s, sets: s.sets.filter((x) => x.id !== id) }))
         }
@@ -286,6 +291,9 @@ export default function App() {
       </div>
     );
   } else if (parts[0] === "history" || parts[0] === "past") {
+    const historyKind = parts[0] === "past" ? kind : undefined;
+    const pastGames = historyFor(historyKind);
+    const canGroup = historyKind !== "wizard" && pastGames.length > 0;
     content = (
       <section className="page-section">
         <button className="back-link" onClick={() => go("/")}>
@@ -314,7 +322,31 @@ export default function App() {
             </button>
           ))}
         </div>
-        {historyList(historyFor(parts[0] === "past" ? kind : undefined))}
+        {canGroup && (
+          <label className="history-group-toggle">
+            <input
+              type="checkbox"
+              checked={groupPastGames}
+              onChange={(e) => setGroupPastGames(e.target.checked)}
+            />
+            {t.groupByGameName}
+          </label>
+        )}
+        {canGroup && groupPastGames ? (
+          <div className="history-groups">
+            {groupHistoryByGameName(pastGames).map((group) => (
+              <section className="history-group" key={group.key}>
+                <h2>
+                  <span>{group.name ?? title(group.kind)}</span>
+                  <span className="pill">{t.gameCount(group.games.length)}</span>
+                </h2>
+                {historyList(group.games)}
+              </section>
+            ))}
+          </div>
+        ) : (
+          historyList(pastGames)
+        )}
       </section>
     );
   } else if (parts[0] === "settings") {

@@ -26,6 +26,7 @@ import {
 } from "./games/counter";
 import { validActual, validBids, wizardScore } from "./games/wizard";
 import { games } from "./games";
+import { counterGameName } from "./storage";
 
 import { Avatar, Button, Icon, Modal, emptyDraft, gameIcon } from "./ui";
 export default function GameView({
@@ -141,7 +142,7 @@ export default function GameView({
         <div>
           <span className={`game-label ${g.kind}`}>
             <Icon icon={gameIcon(g.kind)} size={17} />
-            {t[g.kind]}
+            <span>{counterGameName(g) ?? t[g.kind]}</span>
           </span>
           <h1 ref={headingRef} tabIndex={wizard ? undefined : -1}>
             {finished ? t.summary : tally ? t.tally : `${t.round} ${round}`}

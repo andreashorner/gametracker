@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import type { Game } from "./games/types";
 import { emptyStore, type Store } from "./storage";
+import { findElement } from "./testElements";
 
 const pastGame: Game = {
   id: "past-game",
@@ -111,5 +112,67 @@ describe("past game details", () => {
     expect(renderHistory({ ...wizard, rounds }, "en")).not.toContain(
       ">Continue game<",
     );
+  });
+});
+
+describe("past game name grouping", () => {
+  const history: Game[] = [
+    { ...pastGame, id: "rummy-new", name: "Rummy" },
+    { ...pastGame, id: "wizard", kind: "wizard" },
+    pastGame,
+    { ...pastGame, id: "rummy-old", name: "rummy" },
+  ];
+
+  function renderList(hash: string, games = history, grouped = false) {
+    const store = { ...emptyStore(), history: games, languagePreference: "en" };
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    vi.stubGlobal("navigator", {});
+    vi.stubGlobal("location", { hash });
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(store) });
+    let toggled = false;
+    function HistoryInteraction() {
+      const tree = App();
+      if (grouped && !toggled) {
+        toggled = true;
+        findElement<{ type: string; onChange: (e: { target: { checked: boolean } }) => void }>(
+          tree, (el) => el.type === "input" && el.props.type === "checkbox",
+        )!.props.onChange({ target: { checked: true } });
+      }
+      return tree;
+    }
+    return renderToStaticMarkup(<HistoryInteraction />);
+  }
+
+  it("shows game names in history and Recently played without grouping by default", () => {
+    for (const hash of ["#/history", "#/"]) {
+      const html = renderList(hash);
+      expect(html).toContain("<strong>Rummy</strong>");
+      expect(html).toContain("<strong>Generic counter</strong>");
+      expect(html).not.toContain('class="history-group"');
+    }
+    expect(renderList("#/history")).toContain("Group by game name");
+    expect(renderList("#/")).not.toContain("Group by game name");
+  });
+
+  it("groups the selected history tab when the checkbox is enabled", () => {
+    const all = renderList("#/history", history, true);
+    expect(all).toContain('<span>Rummy</span><span class="pill">2 games</span>');
+    expect(all).toContain('<span>Generic counter</span><span class="pill">1 game</span>');
+    expect(all).toContain('<span>Wizard</span><span class="pill">1 game</span>');
+    const counter = renderList("#/past/counter", history, true);
+    expect(counter).toContain('<span>Rummy</span><span class="pill">2 games</span>');
+    expect(counter).not.toContain("<strong>Wizard</strong>");
+  });
+
+  it("does not offer grouping for Wizard-only or empty tabs", () => {
+    expect(renderList("#/past/wizard")).not.toContain("Group by game name");
+    const empty = renderList("#/history", []);
+    expect(empty).not.toContain("Group by game name");
+    expect(empty).toContain("A clean score sheet.");
+  });
+
+  it("suggests names from past games in Counter setup, not Wizard setup", () => {
+    expect(renderList("#/setup/counter")).toContain('type="button">Rummy</button>');
+    expect(renderList("#/setup/wizard")).not.toContain("Rummy");
   });
 });
