@@ -25,3 +25,10 @@ describe("German sentence labels", () => {
     expect(en.editRound(1)).toBe("Edit round 1");
   });
 });
+
+it("inflects history group counts in both languages", () => {
+  expect(en.gameCount(1)).toBe("1 game");
+  expect(en.gameCount(2)).toBe("2 games");
+  expect(de.gameCount(1)).toBe("1 Spiel");
+  expect(de.gameCount(2)).toBe("2 Spiele");
+});

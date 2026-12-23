@@ -4,6 +4,7 @@ export type Round = { scores: number[]; bids?: number[]; actual?: number[] };
 export type Game = {
   id: string;
   kind: GameKind;
+  name?: string;
   players: string[];
   target: number;
   starter: number;

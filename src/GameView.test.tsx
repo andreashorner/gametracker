@@ -102,3 +102,20 @@ describe("Counter games with a negative target", () => {
     expect(html).toContain(en.keepPlaying);
   });
 });
+
+describe("game name labels", () => {
+  it.each([undefined, "2026-12-22T18:30:00Z"])(
+    "shows the Counter name with finish date %s",
+    (finishedAt) => {
+      const html = render(game.draft, en, { name: "Rummy", finishedAt });
+      expect(html).toMatch(/game-label counter[\s\S]*?<span>Rummy<\/span>/);
+    },
+  );
+
+  it("falls back to the game type for unnamed Counters and ignores Wizard names", () => {
+    expect(render(game.draft, en)).toContain(`<span>${en.counter}</span>`);
+    const wizard = render([], en, { kind: "wizard", name: "Rummy", stage: "bids" });
+    expect(wizard).toContain(`<span>${en.wizard}</span>`);
+    expect(wizard).not.toContain("Rummy");
+  });
+});

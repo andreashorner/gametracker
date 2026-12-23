@@ -22,6 +22,7 @@ export default function Setup({
   kind,
   t,
   sets,
+  pastGameNames = [],
   onDeleteSet,
   onBack,
   onStart,
@@ -29,6 +30,7 @@ export default function Setup({
   kind: GameKind;
   t: Translation;
   sets: { id: string; players: string[] }[];
+  pastGameNames?: string[];
   onDeleteSet: (id: string) => void;
   onBack: () => void;
   onStart: (game: Game, originalPlayers: string[]) => void;
@@ -39,7 +41,14 @@ export default function Setup({
   );
   const [original, setOriginal] = useState<string[] | null>(null);
   const [target, setTarget] = useState("100");
+  const [gameName, setGameName] = useState("");
   const [tried, setTried] = useState(false);
+  const name = gameName.trim();
+  const nameQuery = name.toLowerCase();
+  const suggestions = pastGameNames.filter((suggestion) => {
+    const key = suggestion.toLowerCase();
+    return key !== nameQuery && key.includes(nameQuery);
+  });
   const names = players.map((p) => p.trim());
   const validNames =
     names.every((p) => p.length > 0 && p.length <= 30) &&
@@ -67,6 +76,7 @@ export default function Setup({
     const game: Game = {
       id: uid(),
       kind,
+      ...(kind === "counter" && name ? { name } : {}),
       players: names,
       target: Number(target),
       starter: Math.floor(Math.random() * names.length),
@@ -199,6 +209,34 @@ export default function Setup({
               {tried && !targetValid && (
                 <p className="error">{t.targetInvalid}</p>
               )}
+              <div className="game-name-field">
+                <label className="field-label" htmlFor="game-name">
+                  {t.gameNameOptional}
+                </label>
+                <input
+                  id="game-name"
+                  value={gameName}
+                  autoComplete="off"
+                  onChange={(e) => setGameName(e.target.value)}
+                />
+                {suggestions.length > 0 && (
+                  <div className="game-name-suggestions">
+                    <p className="small muted">{t.pastGameNames}</p>
+                    <ul>
+                      {suggestions.map((suggestion) => (
+                        <li key={suggestion}>
+                          <button
+                            type="button"
+                            onClick={() => setGameName(suggestion)}
+                          >
+                            {suggestion}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
             </>
           ) : (
             <p className="small muted">
