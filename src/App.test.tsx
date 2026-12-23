@@ -38,11 +38,11 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("homepage", () => {
   it.each([
-    ["en", "What are we playing?", "Just you and your game."],
-    ["de", "Was spielen wir?", "Nur ihr und euer Spiel."],
+    ["en", "What are we playing?", "Just you and your game.", "Scorepad"],
+    ["de", "Was spielen wir?", "Nur ihr und euer Spiel.", "Punkteblock"],
   ] as const)(
     "renders the homepage without the banner in %s",
-    (language, heading, banner) => {
+    (language, heading, banner, gameTitle) => {
       const store = { ...emptyStore(), languagePreference: language };
       vi.stubGlobal("matchMedia", () => ({ matches: false }));
       vi.stubGlobal("navigator", {});
@@ -50,6 +50,7 @@ describe("homepage", () => {
       vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(store) });
       const markup = renderToStaticMarkup(<App />);
       expect(markup).toContain(`<h2>${heading}</h2>`);
+      expect(markup).toContain(`<h3>${gameTitle}</h3>`);
       expect(markup).not.toContain(banner);
       expect(markup).not.toContain(">02</span>");
     },
@@ -147,7 +148,7 @@ describe("past game name grouping", () => {
     for (const hash of ["#/history", "#/"]) {
       const html = renderList(hash);
       expect(html).toContain("<strong>Rummy</strong>");
-      expect(html).toContain("<strong>Generic counter</strong>");
+      expect(html).toContain("<strong>Scorepad</strong>");
       expect(html).not.toContain('class="history-group"');
     }
     expect(renderList("#/history")).toContain("Group by game name");
@@ -157,7 +158,7 @@ describe("past game name grouping", () => {
   it("groups the selected history tab when the checkbox is enabled", () => {
     const all = renderList("#/history", history, true);
     expect(all).toContain('<span>Rummy</span><span class="pill">2 games</span>');
-    expect(all).toContain('<span>Generic counter</span><span class="pill">1 game</span>');
+    expect(all).toContain('<span>Scorepad</span><span class="pill">1 game</span>');
     expect(all).toContain('<span>Wizard</span><span class="pill">1 game</span>');
     const counter = renderList("#/past/counter", history, true);
     expect(counter).toContain('<span>Rummy</span><span class="pill">2 games</span>');

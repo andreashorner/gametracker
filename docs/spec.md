@@ -32,7 +32,7 @@
 
 ## Initial game support
 
-### 1. Generic counter
+### 1. Scorepad (Punkteblock in German)
 
 For games that are played in multiple rounds where players gain or lose points until one player reaches a certain target score.
 
