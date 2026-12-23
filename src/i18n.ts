@@ -25,7 +25,7 @@ export const en = {
     "Put the pencil down. Pick a game, gather your people, and let the good times add up.",
   choose: "What are we playing?",
   chooseSub: "Two ways to play. One less thing to keep track of.",
-  counter: "Generic counter",
+  counter: "Scorepad",
   wizard: "Wizard",
   counterDesc:
     "Your house rules. Our score sheet. Keep track of any game, one round at a time.",
@@ -178,7 +178,7 @@ export const de: Translation = {
   choose: "Was spielen wir?",
   chooseSub:
     "Zwei Spielarten. Eine Sache weniger, um die du dich kümmern musst.",
-  counter: "Punktezähler",
+  counter: "Punkteblock",
   wizard: "Wizard",
   counterDesc:
     "Eure Regeln. Unser Punkteblatt. Behalte bei jedem Spiel Runde für Runde den Überblick.",
