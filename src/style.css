@@ -783,6 +783,36 @@ footer > button {
 .field-label + p {
   margin-top: 6px;
 }
+.game-name-field {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 22px;
+}
+.game-name-suggestions ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.game-name-suggestions li {
+  min-width: 0;
+  max-width: 100%;
+}
+.game-name-suggestions button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--purple);
+  font-size: 12px;
+  padding: 6px 10px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.game-name-suggestions button:hover {
+  background: var(--lavender);
+}
 .target-field {
   display: flex;
   align-items: center;
@@ -922,6 +952,15 @@ footer > button {
 }
 .play-heading h1 {
   margin: 13px 0 8px;
+}
+.play-heading > div {
+  min-width: 0;
+}
+.play-heading .game-label > span {
+  overflow-wrap: anywhere;
+}
+.play-heading .game-label > svg {
+  flex-shrink: 0;
 }
 .play-heading p {
   font-size: 13px;
@@ -1390,6 +1429,39 @@ tfoot td {
   background: var(--lavender);
   color: var(--purple);
 }
+.history-group-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.history-group-toggle input {
+  accent-color: var(--purple);
+  width: auto;
+  margin: 0;
+}
+.history-groups {
+  display: grid;
+  gap: 22px;
+}
+.history-group {
+  min-width: 0;
+}
+.history-group h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 16px;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+.history-group .pill {
+  white-space: nowrap;
+}
 .history-list {
   border: 1px solid var(--line);
   border-radius: 13px;
@@ -1443,6 +1515,7 @@ tfoot td {
 }
 .history-info > strong {
   font-size: 13px;
+  overflow-wrap: anywhere;
 }
 .history-info > span {
   font-size: 10px;

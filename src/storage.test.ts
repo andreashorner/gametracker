@@ -3,7 +3,9 @@ import type { Game } from "./games/types";
 import { wizard } from "./games/wizard";
 import {
   continueGame,
+  counterGameNames,
   emptyStore,
+  groupHistoryByGameName,
   loadStore,
   rememberSet,
   STORAGE_KEY,
@@ -144,6 +146,37 @@ describe("continuing past games", () => {
     bids: ["1", "1", "0"],
     draft: ["1", "", ""],
   };
+
+  it("keeps a named Counter's name when loading and continuing it", () => {
+    const data = { ...emptyStore(), history: [{ ...counter, name: "Rummy" }] };
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(data) });
+    expect(continueGame(loadStore(), counter.id).active.counter?.name).toBe("Rummy");
+  });
+
+  it("suggests unique past Counter names using the newest spelling", () => {
+    const history = [
+      { ...counter, name: " Rummy " },
+      { ...earlyWizard, name: "Wizard alias" },
+      { ...counter, name: "   " },
+      counter,
+      { ...counter, name: "rummy" },
+      { ...counter, name: "Hearts" },
+    ];
+    expect(counterGameNames(history)).toEqual(["Rummy", "Hearts"]);
+    expect(counterGameNames([counter, earlyWizard])).toEqual([]);
+  });
+
+  it("groups history in encounter order without mixing game types and custom labels", () => {
+    const named = { ...counter, id: "named", name: "Wizard" };
+    const older = { ...counter, id: "older", name: "wizard" };
+    const unnamed = { ...counter, id: "blank", name: " " };
+    expect(groupHistoryByGameName([named, earlyWizard, unnamed, older, counter])).toEqual([
+      { key: "counter:wizard", kind: "counter", name: "Wizard", games: [named, older] },
+      { key: "wizard", kind: "wizard", name: undefined, games: [earlyWizard] },
+      { key: "counter", kind: "counter", name: undefined, games: [unnamed, counter] },
+    ]);
+    expect(groupHistoryByGameName([])).toEqual([]);
+  });
 
   it("moves a past counter into the active slot without discarding draft scores", () => {
     const otherWizard = {

@@ -13,6 +13,35 @@ export const STORAGE_KEY = "gametracker.v1";
 export function emptyStore(): Store {
   return { active: {}, history: [], sets: [], theme: "system" };
 }
+export function counterGameName(game: Game): string | undefined {
+  if (game.kind === "counter" && typeof game.name === "string") {
+    return game.name.trim() || undefined;
+  }
+}
+export function counterGameNames(history: Game[]): string[] {
+  const names = new Map<string, string>();
+  for (const game of history) {
+    const name = counterGameName(game);
+    if (name && !names.has(name.toLowerCase())) {
+      names.set(name.toLowerCase(), name);
+    }
+  }
+  return [...names.values()];
+}
+export function groupHistoryByGameName(history: Game[]) {
+  const groups = new Map<
+    string,
+    { key: string; kind: Game["kind"]; name: string | undefined; games: Game[] }
+  >();
+  for (const game of history) {
+    const name = counterGameName(game);
+    const key = name ? `counter:${name.toLowerCase()}` : game.kind;
+    const group = groups.get(key);
+    if (group) group.games.push(game);
+    else groups.set(key, { key, kind: game.kind, name, games: [game] });
+  }
+  return [...groups.values()];
+}
 export function canContinueGame(game: Game): boolean {
   return (
     !!game.finishedAt &&
