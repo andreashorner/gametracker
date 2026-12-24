@@ -1,6 +1,6 @@
 # GameTracker
 
-A private, local-first scorekeeper for game night. Scorepad (Punkteblock in German) and Wizard, in English and German. No accounts or backend.
+A private, local-first scorekeeper for game night. Scorepad and Wizard, in English and German. No accounts or backend.
 
 ## Development
 
