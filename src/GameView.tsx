@@ -8,7 +8,6 @@ import {
   Sparkles,
   Trophy,
   History,
-  ShieldCheck,
   Trash2,
   CheckCircle2,
   Pencil,
@@ -28,7 +27,7 @@ import { validActual, validBids, wizardScore } from "./games/wizard";
 import { games } from "./games";
 import { counterGameName } from "./storage";
 
-import { Avatar, Button, Icon, Modal, emptyDraft, gameIcon } from "./ui";
+import { Avatar, Button, Icon, Modal, emptyDraft } from "./ui";
 export default function GameView({
   game: g,
   t,
@@ -101,6 +100,11 @@ export default function GameView({
   const order = rules.order(g);
   // A correction can reach the target while the next round is being entered.
   const tally = finished || g.stage === "tally" || reached;
+  const gameName = counterGameName(g) ?? t[g.kind];
+  const shownRound = tally ? g.rounds.length : round;
+  const roundLabel = wizard
+    ? `${t.round} ${shownRound} ${t.of} ${maxRounds} · ${shownRound} ${shownRound === 1 ? t.oneCard : t.cards}`
+    : `${t.round} ${shownRound}`;
   const patch = (p: Partial<Game>) => onChange({ ...g, ...p });
   const recordRound = () => {
     const entry = rules.scoreRound(g);
@@ -133,32 +137,25 @@ export default function GameView({
           <Icon icon={ArrowLeft} size={16} />
           {finished ? t.history : t.backHome}
         </button>
-        <button className="text-link" onClick={onHistory}>
-          <Icon icon={History} size={16} />
-          {t.history}
-        </button>
+        {!finished && (
+          <button className="text-link" onClick={onHistory}>
+            <Icon icon={History} size={16} />
+            {t.history}
+          </button>
+        )}
       </div>
       <div className="play-heading">
         <div>
-          <span className={`game-label ${g.kind}`}>
-            <Icon icon={gameIcon(g.kind)} size={17} />
-            <span>{counterGameName(g) ?? t[g.kind]}</span>
-          </span>
           <h1 ref={headingRef} tabIndex={wizard ? undefined : -1}>
-            {finished ? t.summary : tally ? t.tally : `${t.round} ${round}`}
+            {finished ? t.resultsFor(gameName) : gameName}
           </h1>
-          <p>
-            {wizard
-              ? finished
-                ? t.roundCount(g.rounds.length)
-                : `${t.round} ${Math.min(tally ? g.rounds.length : round, maxRounds)} ${t.of} ${maxRounds} · ${tally ? g.rounds.length : round} ${(tally ? g.rounds.length : round) === 1 ? t.oneCard : t.cards}`
-              : `${t.targetScore}: ${g.target} ${t.pointsUnit}`}
-          </p>
+          {!finished && (
+            <p>
+              {roundLabel}
+              {!wizard && ` · ${t.targetScore}: ${g.target}`}
+            </p>
+          )}
         </div>
-        <span className={`status-pill ${finished ? "complete" : ""}`}>
-          <span />
-          {finished ? t.completed : t.inProgress}
-        </span>
       </div>
       {wizard && (
         <div className="progress-track">
@@ -173,9 +170,7 @@ export default function GameView({
                 <Icon icon={Trophy} size={34} />
               </span>
               <div>
-                <span className="eyebrow">
-                  {finished ? t.final : t.targetHit}
-                </span>
+                {!finished && <p>{t.targetHit}</p>}
                 <h2>{winners.map((i) => g.players[i]).join(" & ")}</h2>
                 <p>
                   {winners.length > 1 ? t.sharedWin : t.winner} ·{" "}
@@ -194,7 +189,7 @@ export default function GameView({
                 key={i}
               >
                 {finished && (
-                  <span className="eyebrow">
+                  <span className="small muted">
                     {t.place} {place}
                   </span>
                 )}
@@ -204,7 +199,6 @@ export default function GameView({
                   {winners.includes(i) && <Icon icon={Trophy} size={16} />}
                 </div>
                 <strong>{scores[i]}</strong>
-                <span className="small muted">{t.points}</span>
               </div>
             ))}
           </div>
@@ -268,16 +262,13 @@ export default function GameView({
               </>
             )}
           </div>
-          {g.keepPlaying && !finished && (
-            <p className="center small muted">{t.continueNote}</p>
-          )}
         </>
       ) : (
         <>
           <div className="play-layout">
             <form
               ref={roundFormRef}
-              className="panel round-form"
+              className={`panel round-form ${g.kind}`}
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!draftValid) return;
@@ -301,22 +292,13 @@ export default function GameView({
                     size={22}
                   />
                 </span>
-                <div>
-                  <h2 tabIndex={wizard ? -1 : undefined}>
-                    {wizard
-                      ? g.stage === "bids"
-                        ? t.bidTitle
-                        : t.actualTitle
-                      : t.yourTurn}
-                  </h2>
-                  <p>
-                    {wizard
-                      ? g.stage === "bids"
-                        ? t.bidHelp
-                        : t.actualHelp
-                      : t.scoresHelp}
-                  </p>
-                </div>
+                <h2 tabIndex={wizard ? -1 : undefined}>
+                  {wizard
+                    ? g.stage === "bids"
+                      ? t.bids
+                      : t.actual
+                    : t.enterScores}
+                </h2>
               </div>
               <div className="input-table-label">
                 <span>{t.player}</span>
@@ -330,11 +312,9 @@ export default function GameView({
                     <Avatar name={g.players[i]} index={i} />
                     <div className="input-player">
                       <label htmlFor={`score-${i}`}>{g.players[i]}</label>
-                      {wizard &&
-                        g.stage === "bids" &&
-                        (j === 0 || j === order.length - 1) && (
-                          <span>{j === 0 ? t.starts : t.lastBid}</span>
-                        )}
+                      {wizard && g.stage === "bids" && j === 0 && (
+                        <span>{t.starts}</span>
+                      )}
                       {wizard && g.stage === "actual" && (
                         <span>
                           {t.bid}: {g.bids[i]}
@@ -381,7 +361,10 @@ export default function GameView({
                     <strong>
                       {totalDraft}
                       {g.stage === "actual" && (
-                        <span> / {round} {t.required}</span>
+                        <span>
+                          {" "}
+                          / {round} {t.required}
+                        </span>
                       )}
                     </strong>
                   </div>
@@ -391,16 +374,16 @@ export default function GameView({
                     </p>
                   )}
                 </>
-              ) : invalidPlayers.length ? (
-                <p
-                  id="counter-score-error"
-                  className="small error"
-                  role="alert"
-                >
-                  {invalidPlayers.join(", ")}: {t.counterScoreInvalid}
-                </p>
               ) : (
-                <p className="small muted">{t.negativeHelp}</p>
+                invalidPlayers.length > 0 && (
+                  <p
+                    id="counter-score-error"
+                    className="small error"
+                    role="alert"
+                  >
+                    {invalidPlayers.join(", ")}: {t.counterScoreInvalid}
+                  </p>
+                )
               )}
               <Button className="wide" type="submit" disabled={!draftValid}>
                 {wizard && g.stage === "bids" ? t.playRound : t.saveRound}
@@ -418,7 +401,6 @@ export default function GameView({
               )}
             </form>
             <aside className="round-sidebar panel">
-              <span className="eyebrow">{t.tally}</span>
               <h3>{t.scoreboard}</h3>
               {g.players.map((name, i) => (
                 <div className="mini-score-row" key={i}>
@@ -427,26 +409,12 @@ export default function GameView({
                   <strong>{scores[i]}</strong>
                 </div>
               ))}
-              <hr />
-              {!wizard && (
-                <p className="small muted">
-                  {t.targetScore}: {g.target}
-                </p>
-              )}
-              <p className="autosave-note">
-                <Icon icon={CheckCircle2} size={15} />
-                {t.allSaved}
-              </p>
             </aside>
           </div>
           {g.rounds.length > 0 && (
             <ScoreTable game={g} t={t} onEdit={setEditing} />
           )}
           <div className="round-bottom">
-            <span className="autosave-note">
-              <Icon icon={ShieldCheck} size={15} />
-              {t.allSaved}
-            </span>
             <button className="text-link" onClick={finish}>
               {t.finish}
             </button>
@@ -518,10 +486,8 @@ function ScoreTable({
         <h2>{t.scoreboard}</h2>
         <span className="small muted">{t.roundCount(game.rounds.length)}</span>
       </div>
-      <p className="small muted">{t.scoreHint}</p>
       {scrollState.overflow && (
         <div className="table-scroll-controls">
-          <span>{t.scrollScores}</span>
           <div>
             <button
               type="button"
@@ -668,7 +634,6 @@ function RoundEditor({
             );
         }}
       >
-        <p className="small muted">{wizard ? t.editActual : t.negativeHelp}</p>
         {game.players.map((p, i) => (
           <div className="edit-player" key={i}>
             <label htmlFor={`edit-value-${i}`}>

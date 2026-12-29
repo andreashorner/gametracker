@@ -54,7 +54,7 @@ describe.each([en, de])("counter score-entry feedback", (t) => {
     const html = render(["0", "-4", "1000000", "-1000000"], t);
     expect(html).not.toContain('aria-invalid="true"');
     expect(html).not.toContain('role="alert"');
-    expect(html).toContain(t.negativeHelp);
+    expect(html).toContain(t.enterScores);
     expect(html).not.toMatch(/<button[^>]*type="submit"[^>]*disabled/);
   });
 
@@ -108,14 +108,14 @@ describe("game name labels", () => {
     "shows the Counter name with finish date %s",
     (finishedAt) => {
       const html = render(game.draft, en, { name: "Rummy", finishedAt });
-      expect(html).toMatch(/game-label counter[\s\S]*?<span>Rummy<\/span>/);
+      expect(html).toMatch(/<h1[^>]*>.*Rummy.*<\/h1>/);
     },
   );
 
   it("falls back to the game type for unnamed Counters and ignores Wizard names", () => {
-    expect(render(game.draft, en)).toContain(`<span>${en.counter}</span>`);
+    expect(render(game.draft, en)).toMatch(/<h1[^>]*>Scorepad<\/h1>/);
     const wizard = render([], en, { kind: "wizard", name: "Rummy", stage: "bids" });
-    expect(wizard).toContain(`<span>${en.wizard}</span>`);
+    expect(wizard).toContain(`<h1>${en.wizard}</h1>`);
     expect(wizard).not.toContain("Rummy");
   });
 });

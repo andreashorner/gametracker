@@ -8,10 +8,8 @@ import {
   Plus,
   X,
   Users,
-  Flag,
-  ShieldCheck,
 } from "lucide-react";
-import { Avatar, Button, Icon, emptyDraft, gameIcon } from "./ui";
+import { Avatar, Button, Icon, emptyDraft } from "./ui";
 import type { Game, GameKind } from "./games/types";
 import type { Translation } from "./i18n";
 import { validTarget } from "./games/counter";
@@ -96,22 +94,13 @@ export default function Setup({
         {t.backHome}
       </button>
       <div className="page-heading">
-        <span className={`game-label ${kind}`}>
-          <Icon icon={gameIcon(kind)} size={17} />
-          {t[kind]}
-        </span>
-        <h1>{t.setup}</h1>
-        <p>{t.setupSub}</p>
+        <h1>{kind === "wizard" ? t.newWizard : t.newScorepad}</h1>
       </div>
       <form className="setup-grid" onSubmit={submit}>
         <div className="panel setup-form">
           <div className="panel-heading">
             <h2>{t.players}</h2>
-            <span className="pill">
-              {players.length} {t.playersUnit}
-            </span>
           </div>
-          {kind === "wizard" && <p className="small muted">{t.reorderHelp}</p>}
           <div className="player-fields">
             {players.map((name, i) => (
               <div className="player-field" key={i}>
@@ -188,13 +177,11 @@ export default function Setup({
           )}
           <hr />
           {kind === "counter" ? (
-            <>
-              <label className="field-label" htmlFor="target">
-                {t.targetScore}
-              </label>
-              <p className="small muted">{t.targetHelp}</p>
-              <div className="target-field">
-                <Flag size={20} />
+            <div className="setup-details">
+              <div className="setup-field">
+                <label className="field-label" htmlFor="target">
+                  {t.targetScore}
+                </label>
                 <input
                   id="target"
                   type="number"
@@ -204,12 +191,11 @@ export default function Setup({
                   value={target}
                   onChange={(e) => setTarget(e.target.value)}
                 />
-                <span>{t.pointsUnit}</span>
+                {tried && !targetValid && (
+                  <p className="error">{t.targetInvalid}</p>
+                )}
               </div>
-              {tried && !targetValid && (
-                <p className="error">{t.targetInvalid}</p>
-              )}
-              <div className="game-name-field">
+              <div className="setup-field">
                 <label className="field-label" htmlFor="game-name">
                   {t.gameNameOptional}
                 </label>
@@ -237,27 +223,25 @@ export default function Setup({
                   </div>
                 )}
               </div>
-            </>
+            </div>
           ) : (
-            <p className="small muted">
-              {validCount
-                ? `${t.roundCount(wizardRoundCount(players.length))} · `
-                : ""}
-              {t.starterHelp}
-            </p>
+            validCount && (
+              <p className="small muted">
+                {t.roundCount(wizardRoundCount(players.length))}
+              </p>
+            )
           )}
           <Button type="submit" className="wide">
-            {t.letsPlay}
+            {t.startGame}
             <Icon icon={ArrowRight} />
           </Button>
         </div>
         <aside className="setup-sidebar">
           <div className="panel sets-panel">
-            <span className="sidebar-icon">
-              <Icon icon={Users} size={23} />
-            </span>
-            <h3>{t.savedSets}</h3>
-            <p>{t.savedSetsSub}</p>
+            <div className="panel-heading">
+              <h2>{t.savedSets}</h2>
+              <Icon icon={Users} size={19} />
+            </div>
             {sets.length ? (
               <div className="saved-sets">
                 {sets.map((s) => {
@@ -311,10 +295,6 @@ export default function Setup({
               <p className="empty-sets">{t.noSets}</p>
             )}
           </div>
-          <p className="autosave-note">
-            <Icon icon={ShieldCheck} size={16} />
-            {t.savedLocally}
-          </p>
         </aside>
       </form>
     </section>

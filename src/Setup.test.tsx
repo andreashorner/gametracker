@@ -63,7 +63,7 @@ describe("saved player set suggestions", () => {
 it.each([en, de])("shows Wizard setup without a house-rule toggle", (t) => {
   const { html } = savedSetButtons("wizard", 3, t);
   expect(html).not.toContain('type="checkbox"');
-  expect(html).toContain(t.starterHelp);
+  expect(html).toContain(t.roundCount(20));
 });
 
 it("allows signed Counter targets with a keyboard that can enter a minus sign", () => {
