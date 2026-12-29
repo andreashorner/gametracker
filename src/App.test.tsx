@@ -38,8 +38,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("homepage", () => {
   it.each([
-    ["en", "What are we playing?", "Just you and your game.", "Scorepad"],
-    ["de", "Was spielen wir?", "Nur ihr und euer Spiel.", "Punkteblock"],
+    ["en", "Play", "Just you and your game.", "Scorepad"],
+    ["de", "Spielen", "Nur ihr und euer Spiel.", "Punkteblock"],
   ] as const)(
     "renders the homepage without the banner in %s",
     (language, heading, banner, gameTitle) => {
@@ -49,12 +49,50 @@ describe("homepage", () => {
       vi.stubGlobal("location", { hash: "#/" });
       vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(store) });
       const markup = renderToStaticMarkup(<App />);
-      expect(markup).toContain(`<h2>${heading}</h2>`);
-      expect(markup).toContain(`<h3>${gameTitle}</h3>`);
+      expect(markup).toContain(`<h1>${heading}</h1>`);
+      expect(markup).toContain(`<h2>${gameTitle}</h2>`);
+      expect(markup).not.toContain('class="hero"');
+      expect(markup).not.toContain(language === "en" ? "New Scorepad" : "Neuer Punkteblock");
+      for (const kind of ["counter", "wizard"]) {
+        const card = markup
+          .split(`<article class="game-card ${kind}">`)[1]
+          ?.split("</article>")[0];
+        expect(card).toContain(language === "en" ? ">Start<" : ">Starten<");
+      }
       expect(markup).not.toContain(banner);
       expect(markup).not.toContain(">02</span>");
     },
   );
+
+  it("shows an active Scorepad's game and round with resume and new game actions", () => {
+    const store: Store = {
+      ...emptyStore(),
+      active: {
+        counter: {
+          ...pastGame,
+          name: "Skyjo",
+          finishedAt: undefined,
+          stage: "scores",
+          rounds: [{ scores: [12, 9, 4, 12] }],
+        },
+      },
+      languagePreference: "en",
+    };
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    vi.stubGlobal("navigator", {});
+    vi.stubGlobal("location", { hash: "#/" });
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(store) });
+
+    const markup = renderToStaticMarkup(<App />);
+
+    expect(markup).toMatch(/Skyjo · .*Round.* 2/);
+    expect(markup).toContain("Resume");
+    expect(markup).not.toContain("New Scorepad");
+    const card = markup
+      .split('<article class="game-card counter">')[1]
+      ?.split("</article>")[0];
+    expect(card).toContain('aria-label="New game: Scorepad"');
+  });
 });
 
 describe("browser language defaults", () => {
@@ -97,7 +135,9 @@ describe("past game details", () => {
     ["en", "Continue game"],
     ["de", "Spiel fortsetzen"],
   ] as const)("offers to continue a past counter in %s", (language, label) => {
-    expect(renderHistory(pastGame, language)).toContain(`>${label}<`);
+    const markup = renderHistory(pastGame, language);
+    expect(markup).toContain(`>${label}<`);
+    expect(markup).not.toContain(language === "en" ? ">New game" : ">Neues Spiel");
   });
 
   it("offers to continue Wizard only before its scheduled final round", () => {
@@ -169,7 +209,7 @@ describe("past game name grouping", () => {
     expect(renderList("#/past/wizard")).not.toContain("Group by game name");
     const empty = renderList("#/history", []);
     expect(empty).not.toContain("Group by game name");
-    expect(empty).toContain("A clean score sheet.");
+    expect(empty).toContain("No finished games yet.");
   });
 
   it("suggests names from past games in Counter setup, not Wizard setup", () => {

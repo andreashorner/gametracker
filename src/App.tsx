@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   Check,
   Dice5,
-  Sparkles,
   Trophy,
   History,
   Settings,
@@ -13,9 +12,7 @@ import {
   Moon,
   Monitor,
   ShieldCheck,
-  WifiOff,
-  Users,
-  Flag,
+  Plus,
   Trash2,
   Download,
   CheckCircle2,
@@ -35,7 +32,7 @@ import {
   watchStore,
 } from "./storage";
 import type { Game, GameKind } from "./games/types";
-import { totals, winnerIndices } from "./games/counter";
+import { targetReached, totals, winnerIndices } from "./games/counter";
 import { gameKinds } from "./games";
 
 import { Button, Icon, Modal, gameIcon } from "./ui";
@@ -157,7 +154,7 @@ export default function App() {
       if (parts[0] === "history") go("/history");
     }
   };
-  const historyList = (games: Game[]) =>
+  const historyList = (games: Game[], recent = false) =>
     games.length ? (
       <div className="history-list">
         {games.map((game) => {
@@ -183,11 +180,13 @@ export default function App() {
                       month: "short",
                       year: "numeric",
                     })}{" "}
-                    · {t.roundCount(game.rounds.length)}
+                    {!recent && `· ${t.roundCount(game.rounds.length)}`}
                   </span>
-                  <span className="history-names">
-                    {game.players.join(", ")}
-                  </span>
+                  {!recent && (
+                    <span className="history-names">
+                      {game.players.join(", ")}
+                    </span>
+                  )}
                 </span>
                 <span className="history-result">
                   <Icon icon={Trophy} size={17} />
@@ -217,7 +216,6 @@ export default function App() {
           <Icon icon={History} size={32} />
         </span>
         <h3>{t.noHistory}</h3>
-        <p>{t.noHistorySub}</p>
         <Button secondary onClick={() => go("/")}>
           {t.backHome}
           <Icon icon={ArrowRight} />
@@ -257,7 +255,6 @@ export default function App() {
         t={t}
         onChange={updateGame}
         onFinish={finishGame}
-        onNew={() => newGame(kind)}
         onBack={() => go("/")}
         onHistory={() => go(`/past/${kind}`)}
       />
@@ -276,7 +273,6 @@ export default function App() {
           }))
         }
         onFinish={() => {}}
-        onNew={() => newGame(game.kind)}
         onBack={() => go("/history")}
         onHistory={() => go("/history")}
         onContinue={
@@ -301,9 +297,7 @@ export default function App() {
           {t.backHome}
         </button>
         <div className="page-heading">
-          <span className="eyebrow">{t.yourGames}</span>
           <h1>{t.history}</h1>
-          <p>{t.savedLocally}</p>
         </div>
         <div className="tabs">
           {[undefined, "counter", "wizard"].map((k) => (
@@ -357,9 +351,7 @@ export default function App() {
           {t.backHome}
         </button>
         <div className="page-heading">
-          <span className="eyebrow">{t.settings}</span>
-          <h1>{t.preferences}</h1>
-          <p>{t.preferencesSub}</p>
+          <h1>{t.settings}</h1>
         </div>
         <div className="panel settings-panel">
           <h3>{t.language}</h3>
@@ -392,8 +384,6 @@ export default function App() {
             ))}
           </div>
           <hr />
-          <h3>{t.installTitle}</h3>
-          <p>{t.installDesc}</p>
           {installed ? (
             <p role="status">
               <Icon icon={CheckCircle2} size={16} /> {t.installed}
@@ -414,97 +404,71 @@ export default function App() {
   } else {
     content = (
       <>
-        <section className="hero">
-          <div className="hero-copy">
-            <span className="eyebrow">
-              <span className="small-line" />
-              {t.tagline}
-            </span>
-            <h1>
-              {t.hero}
-              <br />
-              <em>{t.heroAccent}</em>
-            </h1>
-            <p>{t.intro}</p>
-            <div className="hero-badges">
-              <span>
-                <Icon icon={CheckCircle2} size={15} />
-                {t.savedLocally}
-              </span>
-              <span>
-                <Icon icon={WifiOff} size={15} />
-                {t.offlineReady}
-              </span>
-            </div>
-          </div>
-          <div className="hero-art" aria-hidden="true">
-            <div className="orbit orbit-one" />
-            <div className="orbit orbit-two" />
-            <span className="art-spark one">✦</span>
-            <span className="art-spark two">✦</span>
-            <div className="art-card card-back">
-              <Sparkles size={48} />
-              <span>W</span>
-            </div>
-            <div className="art-card card-front">
-              <span>A</span>
-              <span className="suit">♠</span>
-              <span>A</span>
-            </div>
-            <div className="art-die">
-              <Dice5 size={75} strokeWidth={1.2} />
-            </div>
-            <span className="art-dot" />
-          </div>
-        </section>
         <section className="game-section">
           <div className="section-heading">
-            <div>
-              <h2>{t.choose}</h2>
-              <p>{t.chooseSub}</p>
-            </div>
+            <h1>{t.home}</h1>
           </div>
           <div className="game-grid">
-            {gameKinds.map((k) => (
-              <article className={`game-card ${k}`} key={k}>
-                <div className="game-top">
-                  <span className="game-symbol">
-                    <Icon icon={gameIcon(k)} size={30} />
-                  </span>
-                  <span className="eyebrow">
-                    {k === "counter" ? t.anyGame : t.cardGame}
-                  </span>
-                </div>
-                <h3>{title(k)}</h3>
-                <p>{k === "counter" ? t.counterDesc : t.wizardDesc}</p>
-                <div className="game-features">
-                  <span>
-                    <Icon icon={Users} size={15} />
-                    {k === "counter" ? t.flexible : t.wizardPlayers}
-                  </span>
-                  <span>
-                    <Icon icon={k === "counter" ? Flag : Sparkles} size={15} />
-                    {k === "counter" ? t.targetScore : t.autoScoring}
-                  </span>
-                </div>
-                <Button
-                  onClick={() =>
-                    store.active[k] ? go(`/game/${k}`) : newGame(k)
-                  }
-                >
-                  {store.active[k] ? t.resume : t.start}
-                  <Icon icon={ArrowRight} size={18} />
-                </Button>
-                <button
-                  className="card-history"
-                  onClick={() => go(`/past/${k}`)}
-                >
-                  <Icon icon={History} size={15} />
-                  {t.history}
-                  {store.active[k] && <span className="live-dot" />}
-                </button>
-              </article>
-            ))}
+            {gameKinds.map((k) => {
+              const active = store.active[k];
+              const activeName = active && counterGameName(active);
+              const shownRound =
+                active &&
+                active.rounds.length +
+                  (active.stage === "tally" ||
+                  (active.kind === "counter" &&
+                    !active.keepPlaying &&
+                    targetReached(
+                      totals(active.rounds, active.players.length),
+                      active.target,
+                    ))
+                    ? 0
+                    : 1);
+              return (
+                <article className={`game-card ${k}`} key={k}>
+                  <div className="game-top">
+                    <span className="game-symbol">
+                      <Icon icon={gameIcon(k)} size={24} />
+                    </span>
+                    <div>
+                      <h2>{title(k)}</h2>
+                      {active && (
+                        <p className="small muted">
+                          {activeName && `${activeName} · `}
+                          {t.round} {shownRound}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="game-actions">
+                    <Button
+                      onClick={() => (active ? go(`/game/${k}`) : newGame(k))}
+                    >
+                      {active ? t.resume : t.start}
+                      <Icon icon={ArrowRight} size={18} />
+                    </Button>
+                    {active && (
+                      <button
+                        className="text-link"
+                        aria-label={`${t.newGame}: ${title(k)}`}
+                        onClick={() => newGame(k)}
+                      >
+                        <Icon icon={Plus} size={16} />
+                        {t.newGame}
+                      </button>
+                    )}
+                    <button
+                      className="card-history"
+                      aria-label={`${t.history}: ${title(k)}`}
+                      onClick={() => go(`/past/${k}`)}
+                    >
+                      <Icon icon={History} size={15} />
+                      {t.history}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
         {store.history.length > 0 && (
@@ -516,7 +480,7 @@ export default function App() {
                 <Icon icon={ArrowRight} size={16} />
               </button>
             </div>
-            {historyList(store.history.slice(0, 3))}
+            {historyList(store.history.slice(0, 3), true)}
           </section>
         )}
       </>
@@ -609,22 +573,9 @@ export default function App() {
         )}
         {content}
       </main>
-      <footer>
-        <a className="footer-brand" href="#/">
-          gametracker.
-        </a>
-        <span>{t.madeFor}</span>
-        {!installed && (
-          <button onClick={install}>
-            <Icon icon={Download} size={15} />
-            {t.install}
-          </button>
-        )}
-      </footer>
       {installHelp && !installed && (
         <Modal title={t.install} onClose={() => setInstallHelp(false)} t={t}>
           <p>{t.installHelp}</p>
-          <p className="muted">{t.installDesc}</p>
           <Button onClick={() => setInstallHelp(false)}>{t.close}</Button>
         </Modal>
       )}
