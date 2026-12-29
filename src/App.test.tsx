@@ -53,6 +53,12 @@ describe("homepage", () => {
       expect(markup).toContain(`<h2>${gameTitle}</h2>`);
       expect(markup).not.toContain('class="hero"');
       expect(markup).not.toContain(language === "en" ? "New Scorepad" : "Neuer Punkteblock");
+      for (const kind of ["counter", "wizard"]) {
+        const card = markup
+          .split(`<article class="game-card ${kind}">`)[1]
+          ?.split("</article>")[0];
+        expect(card).toContain(language === "en" ? ">Start<" : ">Starten<");
+      }
       expect(markup).not.toContain(banner);
       expect(markup).not.toContain(">02</span>");
     },
@@ -81,7 +87,11 @@ describe("homepage", () => {
 
     expect(markup).toMatch(/Skyjo · .*Round.* 2/);
     expect(markup).toContain("Resume");
-    expect(markup).toContain("New Scorepad");
+    expect(markup).not.toContain("New Scorepad");
+    const card = markup
+      .split('<article class="game-card counter">')[1]
+      ?.split("</article>")[0];
+    expect(card).toContain('aria-label="New game: Scorepad"');
   });
 });
 
@@ -125,7 +135,9 @@ describe("past game details", () => {
     ["en", "Continue game"],
     ["de", "Spiel fortsetzen"],
   ] as const)("offers to continue a past counter in %s", (language, label) => {
-    expect(renderHistory(pastGame, language)).toContain(`>${label}<`);
+    const markup = renderHistory(pastGame, language);
+    expect(markup).toContain(`>${label}<`);
+    expect(markup).not.toContain(language === "en" ? ">New game" : ">Neues Spiel");
   });
 
   it("offers to continue Wizard only before its scheduled final round", () => {

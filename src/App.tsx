@@ -255,7 +255,6 @@ export default function App() {
         t={t}
         onChange={updateGame}
         onFinish={finishGame}
-        onNew={() => newGame(kind)}
         onBack={() => go("/")}
         onHistory={() => go(`/past/${kind}`)}
       />
@@ -274,7 +273,6 @@ export default function App() {
           }))
         }
         onFinish={() => {}}
-        onNew={() => newGame(game.kind)}
         onBack={() => go("/history")}
         onHistory={() => go("/history")}
         onContinue={
@@ -409,12 +407,6 @@ export default function App() {
         <section className="game-section">
           <div className="section-heading">
             <h1>{t.home}</h1>
-            {store.active.counter && (
-              <Button secondary onClick={() => newGame("counter")}>
-                {t.newScorepad}
-                <Icon icon={Plus} size={16} />
-              </Button>
-            )}
           </div>
           <div className="game-grid">
             {gameKinds.map((k) => {
@@ -455,6 +447,16 @@ export default function App() {
                       {active ? t.resume : t.start}
                       <Icon icon={ArrowRight} size={18} />
                     </Button>
+                    {active && (
+                      <button
+                        className="text-link"
+                        aria-label={`${t.newGame}: ${title(k)}`}
+                        onClick={() => newGame(k)}
+                      >
+                        <Icon icon={Plus} size={16} />
+                        {t.newGame}
+                      </button>
+                    )}
                     <button
                       className="card-history"
                       aria-label={`${t.history}: ${title(k)}`}

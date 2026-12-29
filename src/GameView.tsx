@@ -3,7 +3,6 @@ import { useEffect, useId, useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowLeft,
-  Plus,
   Check,
   Sparkles,
   Trophy,
@@ -34,7 +33,6 @@ export default function GameView({
   onChange,
   onFinish,
   onBack,
-  onNew,
   onHistory,
   onContinue,
   onDelete,
@@ -44,7 +42,6 @@ export default function GameView({
   onChange: (game: Game) => void;
   onFinish: (game: Game) => void;
   onBack: () => void;
-  onNew: () => void;
   onHistory: () => void;
   onContinue?: () => void;
   onDelete?: () => void;
@@ -213,10 +210,6 @@ export default function GameView({
                     <Icon icon={ArrowRight} size={18} />
                   </Button>
                 )}
-                <Button secondary={!!onContinue} onClick={onNew}>
-                  {t.newGame}
-                  <Icon icon={Plus} size={18} />
-                </Button>
                 {onDelete && (
                   <button className="text-link danger" onClick={onDelete}>
                     <Icon icon={Trash2} size={16} />

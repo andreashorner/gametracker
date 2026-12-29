@@ -31,7 +31,6 @@ function render(
       onChange={noop}
       onFinish={noop}
       onBack={noop}
-      onNew={noop}
       onHistory={noop}
     />,
   );
