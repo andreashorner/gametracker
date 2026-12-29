@@ -119,3 +119,14 @@ describe("game name labels", () => {
     expect(wizard).not.toContain("Rummy");
   });
 });
+
+it.each([en, de])("shows only the target as finished Scorepad metadata", (t) => {
+  const html = render([], t, {
+    target: -150,
+    rounds: [{ scores: [20, -170, 0, -100] }],
+    stage: "tally",
+    finishedAt: "2026-12-22T18:30:00Z",
+  });
+
+  expect(html).toContain(`<p>${t.targetScore}: -150</p>`);
+});

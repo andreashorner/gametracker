@@ -105,6 +105,12 @@ export default function GameView({
   const roundLabel = wizard
     ? `${t.round} ${shownRound} ${t.of} ${maxRounds} · ${shownRound} ${shownRound === 1 ? t.oneCard : t.cards}`
     : `${t.round} ${shownRound}`;
+  const metadata = [
+    !finished && roundLabel,
+    !wizard && `${t.targetScore}: ${g.target}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const patch = (p: Partial<Game>) => onChange({ ...g, ...p });
   const recordRound = () => {
     const entry = rules.scoreRound(g);
@@ -149,12 +155,7 @@ export default function GameView({
           <h1 ref={headingRef} tabIndex={wizard ? undefined : -1}>
             {finished ? t.resultsFor(gameName) : gameName}
           </h1>
-          {!finished && (
-            <p>
-              {roundLabel}
-              {!wizard && ` · ${t.targetScore}: ${g.target}`}
-            </p>
-          )}
+          {metadata && <p>{metadata}</p>}
         </div>
       </div>
       {wizard && (
